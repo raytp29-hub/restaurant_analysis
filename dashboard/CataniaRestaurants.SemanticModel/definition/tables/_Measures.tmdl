@@ -605,7 +605,7 @@ table _Measures
 	/// Finding 4 - supply is concentrated in three postcodes.
 	measure 'ES Finding 4' =
 			"Three postcodes (" & [Top 3 Postcodes List] & ") hold " & FORMAT([Top 3 Postcodes Share], "0%", "en-US") & " of the "
-			    & FORMAT([Restaurants With Postcode], "0") & " restaurants with a known address: this is where direct competition is highest. Low density elsewhere may reflect low foot traffic rather than an untapped opportunity."
+			    & FORMAT([Restaurants With Postcode], "0") & " restaurants with a known postcode: this is where direct competition is highest. Low density elsewhere may reflect low foot traffic rather than an untapped opportunity."
 		displayFolder: Executive Summary
 		lineageTag: 1c937de3-562d-4383-a015-d0183b53b388
 
@@ -622,7 +622,7 @@ table _Measures
 			RETURN
 			    "Full menus are available for " & FORMAT(nMenu, "0") & " of " & FORMAT([Total Restaurants], "0") & " restaurants, " & FORMAT(nMid, "0")
 			        & " of them mid-range (€€-€€€), so price tiers cannot be compared. " & FORMAT(noCap, "0")
-			        & " restaurants have no address and are excluded from the geography. Review counts are cumulative and used only as a popularity proxy; margins are theoretical, based on industry food-cost benchmarks."
+			        & " restaurants have no known postcode and are excluded from the geography. Review counts are cumulative and used only as a popularity proxy; margins are theoretical, based on industry food-cost benchmarks."
 		displayFolder: Executive Summary
 		lineageTag: 83cdd0d6-6936-41a5-a359-f4c9f57fc304
 

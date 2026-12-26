@@ -90,10 +90,11 @@ The spider respects `robots.txt` and identifies itself. In December 2026 TripAdv
 ## Checks
 
 ```powershell
-python -m pytest -q test_parsing.py test_categorization.py test_menu_ingredients.py test_cuisine_sync.py test_discovery.py
+python -m pytest -q test_parsing.py test_categorization.py test_menu_ingredients.py test_fill_addresses.py test_cuisine_sync.py test_discovery.py
 python scripts/audit_data.py                     # coverage and duplicates, read-only
 python scripts/update_categories.py --dry-run    # category preview, no writes
 python scripts/update_ingredients.py --dry-run   # ingredient preview, no writes
+python scripts/fill_addresses.py                 # missing addresses from Overture Maps, preview only
 python scripts/add_cuisines.py                   # missing cuisine links, preview only
 ```
 

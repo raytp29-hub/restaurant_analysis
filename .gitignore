@@ -43,3 +43,6 @@ dashboard/**/.pbi/
 /PowerBI_Insights/
 /PowerBI_Live/
 /MenuEngineering_source.*
+
+# Small reference data used by the scripts
+!data/reference/*.csv

@@ -1,0 +1,69 @@
+﻿restaurant_id,name,address,overture_id
+205,Biscka,"Piazza Europa 1, 95127 Catania",66dc93ce-88a0-461f-9668-87ab5e0996fa
+212,Acqualavica,"Via Dusmet 35, 95131 Catania",1e2e8a62-8d54-4cd1-96de-fb2dfa30cba8
+213,Pasta Bistrot Catania,"Via Umberto I 20, 95129 Catania",caadbdde-1d79-425f-9468-27208d0f1223
+215,Volu Pizza Contemporanea,"Via Sisto 56, 95129 Catania",7f611ee8-ea1f-452a-a69e-ca65c56a19af
+216,Minto,"Corso Italia 80, 95129 Catania",1041dbbe-5697-46a2-8590-caa8c97497b7
+217,La Salumeria Fratelli Zappala,"Via Grotte Bianche 16/18, 95129 Catania",7bec5add-c584-46fa-a174-339abe5fd75a
+218,Chicco Sushi Experience,"Via Messina 625, 95126 Catania",2c71cf95-7209-4ef2-ad4b-35c48728d962
+221,Il braciere di Franco e figli,"Via Duca Degli Abruzzi 95, 95127 Catania",0a70ff84-3210-49a5-b489-469f331e66ee
+222,Delices À Emporter,"Via Martino Cilestri 83, 95127 Catania",b451a18c-d03a-40c8-90ec-1800d47c34e6
+223,MōMA Japanese Cuisine Gourmet,"Via del Bosco 134, 95125 Catania",d8318854-1b7e-4cd6-bab2-7c7f15d4c590
+224,Trattoria Sapuri,"Piazza Federico di Svevia 83, 95121 Catania",040775a5-5d20-4532-9dae-cfca7e1edc7a
+227,Spazio O Spirito Mediterrano,"Via San Lorenzo 20, 95131 Catania",1a8d2eb0-8875-4611-bda0-88e2d0e2afa1
+229,SVRGO Ristorante cucina siciliana,"Piazza San Francesco d'Assisi 4/5, 95124 Catania",f70adc2b-18c7-4d99-86f8-ad48f57475e9
+246,Masaniello Tradizioni Napoletane,"Via Pietro Antonio Coppola 62, 95131 Catania",becc56fc-c837-407b-834b-4e55b0505e2b
+250,Acido Lattico Pantano,"Via Enrico Adolfo Pantano 82, 95129 Catania",4fb9bfa9-0463-4f53-bf88-e01936610f5c
+251,Trattoria Giovanni Verga,"Piazza Giovanni Verga 6/a, 95129 Catania",a8210a5b-e825-48f3-9546-c39ab465cb21
+254,Piazza Scammacca - Ristorante,"Piazza Scammacca 9, 95131 Catania",eca8e047-904d-47cc-a28f-e42ec19f0246
+257,Frutti Di Mare Da Nitto,"Piazza Mancini Battaglia 6, 95126 Catania",00963511-7dfb-4417-bd89-9bc7c27dff06
+260,GULIEN,"Piazza Duomo 18, 95124 Catania",1f824f1f-26ff-4e2c-af81-0650b3b4351c
+267,Macelleria Braceria D'Antone,"Via Plebiscito 839, 95124 Catania",bd80c27b-cabb-41aa-812c-f0c4b01bcc12
+269,Tipico,"Piazza Federico di Svevia 64, 95121 Catania",ecb37500-ae9f-489b-b47b-9917964378d2
+270,Trattoria La Canonica,"Via Raddusa 7, 95131 Catania",37b19154-c892-47c3-b1e9-d6cb3398730b
+271,Hostaria del Faro,"Via Domenico Tempio 80, 95121 Catania",6cb78147-4e04-46a4-8428-63a643946837
+272,Trattoria ristorante Al Gabbiano 2,"Piazza Giovanni Verga 4, 95129 Catania",46267752-2227-4144-9a96-ead1039f491a
+274,Trattoria Aldo,"Piazza Giuseppe Sciuti 2, 95131 Catania",a457f917-6a1b-42d5-8ea9-99da9e05227d
+275,Trattoria Serafino,"Via Musumeci 43, 95131 Catania",20e6fa2c-0524-4d64-9c13-27d974a4e210
+276,Taverna Peppino,"Via Empedocle 43, 95125 Catania",75b743db-1067-4cc5-87ff-d0b0c60763f0
+277,Kyō-To: Japanese-Asian Contemporary Cuisine,"Via Bicocca 14, 95124 Catania",73c8ec70-9177-469b-8d3f-b854c8a8ad47
+284,Portale Cantinaccia,"Via Calatafimi 1, 95129 Catania",607558a7-4e91-40e6-9f99-bbb3735aec01
+299,U Tjanu,"Via Gabriele D'Annunzio 190, 95127 Catania",9fc85688-e236-493f-be19-e39f0c3c33f7
+300,Brace,"Via Domenico Cimarosa 12-14, 95124 Catania",7c74711a-4fb5-47f4-99eb-4ddeab9b5978
+301,La Locanda Di Luciano,"Via Pardo 9, 95121 Catania",dbaa28b7-140a-4be0-b885-83ce97b79827
+302,Iris-doc Catania,"Via Gesualdo Clementi 16, 95124 Catania",d8271473-ee49-440c-b630-021be855f563
+306,PLANTE Lab,"Via Sant'Anna 5, 95124 Catania",d71e34e8-4471-4476-be12-987ef9577c29
+307,La Casa Di Luca Ristoranti,"Via Etnea 684, 95128 Catania",71bac861-9e62-4d61-bb66-3f42f5ccb0b5
+308,400 Gradi Sicilia Gourmet,"Via Umberto I 196, 95129 Catania",bc2bd4a4-e566-4734-a846-c1e877ce7c00
+310,Yang Sushi,"Piazza Eroi d'Ungheria 5, 95122 Catania",abaa9098-2f13-4879-a809-78b8510fbc1b
+311,Petre Nere,"Piazza dei Martiri 5, 95131 Catania",2935346d-55ba-4247-9de4-5745e12d1dd7
+312,Casbah Del Moro,"Via Luigi Capuana 36, 95129 Catania",097bfd85-756c-4850-8583-7b2e32095fa6
+313,Frizzi Pizza,"Via Monfalcone 2, 95127 Catania",23c60762-e695-4da2-a503-cfb521bb311c
+314,Gelsonero Ristorante,"Via Messina 208, 95129 Catania",edc8496b-1381-4d35-bec3-43080c59bc55
+351,I Conzari,"Via dei Conzari 18, 95126 Catania",b16c7a92-d31e-4186-b237-7103a44937ce
+458,La Drogheria,"Viale Ulisse 10, 95126 Catania",a1d0de18-2591-4a12-a332-8cfa79d10760
+1009,La Caverna  Del Borgo,"Via San Nicolò al Borgo 126, 95125 Catania",d18117b9-d00c-4220-8ac0-6685a3932da9
+1212,Curtigghiu,"Via Santa Filomena 43-45, 95129 Catania",90416036-b334-4f46-a1cb-95f5c753aee0
+1213,La Perla Nera,"Via Messina 707, 95126 Catania",bc500e83-afb5-4c9f-97e7-00dbe5d95e46
+1220,Nitto – Civico 8 da Giuseppe,"Piazza Mancini Battaglia 8, 95126 Catania",25ea59b9-464b-4551-9a67-64c749e51324
+1329,Ristorante La Siciliana,"Viale Marco Polo 52, 95126 Catania",a54cb37d-a55e-4155-ac5b-075fdbec79d2
+1331,Steak House,"Via Porta di Ferro 8, 95131 Catania",2f677af5-ca97-42ae-9a16-ff91894292e7
+1468,Ristorante Pizzeria Primopiano,"Via Etnea 736, 95128 Catania",dd9f1470-189d-442d-a49c-9238b791d17c
+1488,Corthe',"Via Francesco Crispi 235, 95129 Catania",53ecb407-3386-491e-aa10-05a7178733a2
+1491,Trattoria del Lago,"Via Lago di Nicito 21, 95124 Catania",18e46bf3-f53e-4483-b952-ebd5ede6150c
+2058,Vite restaurant,"Via Enrico Adolfo Pantano 61, 95129 Catania",4d1a4de4-e970-46de-ad7e-f2ecf267d8dd
+2069,The Boozer British Pub,"Via Caff 6, 95131 Catania",88e666fb-36ac-4e71-a05d-da2bcaacb31c
+2070,Pietra Nera Licuti,"Via San Giovanni Li Cuti 55, 95127 Catania",8dbc2ceb-8735-4d6f-b479-7d27a1707116
+3061,Bavetta Osteria d'Oggi,"Via Antonino Longo 26, 95125 Catania",b6f78e64-ab41-490f-ab2e-abf3ae4f83eb
+3062,Ostier - Giordana Iuppa,"Via Vittorio Emanuele II 81, 95131 Catania",5a143d4a-43e3-40ea-8358-e7cb61316741
+3512,Easy Bistrot Glutenfree,"Piazza Carlo Alberto 15, 95131 Catania",c3bbbb41-b683-41c1-bd30-26e3661f3cc9
+3816,Music City Vintage,"Via San Giuseppe al Duomo 26, 95124 Catania",62098da9-5208-4a5a-aaec-30a8a6430ad5
+4178,Alta Mira,"Via Enrico Adolfo Pantano 77, 95129 Catania",99f87f33-e863-418f-9e64-f2be2d43d09c
+4179,Trattoria La Paglia,"Via Pardo 23, 95121 Catania",12e07239-7d10-45a7-9e94-e15cda0f1217
+4180,Bar Dolcezza,"Via Vincenzo Giuffrida 63/a-b, 95128 Catania",8faf418c-d7db-4701-871b-47aa5c563588
+4181,Arancinissimi & risottissimi,"Piazza Michelangelo Buonarroti 21, 95128 Catania",d8e1c242-7137-45be-9f17-576fa71fcbda
+4182,Trattoria Dal Tenerissimo,"Via Plebiscito 746/750, 95124 Catania",774a010d-249b-4ed9-a31c-be65840649d6
+4187,CaScia,"Via Giuseppe Garibaldi 5, 95121 Catania",9baa6ac8-0457-4aa4-a600-2ca0b2bbf5d3
+4188,Mangia di DE LUGA Biagio,"Via VI Aprile 79, 95131 Catania",1e7fc4e9-5c89-42e4-b74a-cd0db566be80
+4189,Magna Roma Trattoria,"Via Filippo Corridoni 37, 95129 Catania",0f0200ef-15c7-466e-b05b-65432a540ead
+4190,I Frati,"Via Caronda 206, 95128 Catania",85544723-24af-49cb-ade2-4af98e282e7c
