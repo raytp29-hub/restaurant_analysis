@@ -2,7 +2,7 @@
 
 End-to-end analysis of the restaurant market in Catania, from web scraping to a Power BI dashboard: 230 restaurants, 129,947 TripAdvisor reviews counted and 2,599 priced menu items.
 
-**[Live Dashboard →](https://app.powerbi.com/view?r=eyJrIjoiZTk1MWE5NjUtMGVmMS00NjU4LTg0ZmEtYTQ4NWExMGJmNWZhIiwidCI6Ijc0NTkwNTUzLTkzMjYtNDE4Yi04MDA2LTI4ODQzNjhjYTNmMiJ9&pageName=3bfe2ebd104db06a54a6)**  ·  **[Portfolio →](https://biagiospada.dev)**
+**[Live Dashboard →](https://app.powerbi.com/view?r=eyJrIjoiNjk0OWViNzUtZDFkYy00MjkyLTlmMGEtMTNmNWEwMTAwN2Q4IiwidCI6Ijc0NTkwNTUzLTkzMjYtNDE4Yi04MDA2LTI4ODQzNjhjYTNmMiJ9)**  ·  **[Portfolio →](https://biagiospada.dev)**
 
 ---
 
