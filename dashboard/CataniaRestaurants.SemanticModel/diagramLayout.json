@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 150.54160582427653,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 614.538527648092,
+            "y": 56.877366598350918
+          },
+          "nodeIndex": "bridge_restaurant_cuisine",
+          "nodeLineageTag": "32b436aa-e882-4afb-b9c7-dc253b08fc8b",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 793.28974661799373,
+            "y": 224.89255930017256
+          },
+          "nodeIndex": "dim_cuisine",
+          "nodeLineageTag": "000ae986-48e0-45c4-ae4f-c581a87e745c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 332.87989871532119,
+            "y": 0
+          },
+          "nodeIndex": "dim_restaurant",
+          "nodeLineageTag": "4b493b4a-a8f8-47a1-9b61-3afd43215f95",
+          "size": {
+            "height": 519.53985179704694,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 16.396961459635662,
+            "y": 36.963342394400769
+          },
+          "nodeIndex": "fact_menu",
+          "nodeLineageTag": "442a2639-2304-4a16-ae28-979eca646bfe",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1060.892785158358,
+            "y": 207.76992589852347
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "f6da7abb-27fc-460e-a948-12fb5fe2ec46",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1328.4958236987225,
+            "y": 195.76992589852347
+          },
+          "nodeIndex": "food_cost_benchmark",
+          "nodeLineageTag": "789e10cc-4560-4c32-b96f-ca40d658c008",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Tutte le tabelle",
+      "zoomValue": 89.277640663250352,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Tutte le tabelle",
+  "defaultDiagram": "Tutte le tabelle"
+}

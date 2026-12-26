@@ -1,0 +1,18 @@
+/// Food cost benchmark medi del settore ristorazione per categoria di piatto. Usati per stimare il margine lordo.
+table food_cost_benchmark
+	lineageTag: 789e10cc-4560-4c32-b96f-ca40d658c008
+
+	column category
+		lineageTag: 72d9d744-f167-4c66-baf1-2b9d125d2559
+		isNameInferred
+		sourceColumn: [category]
+
+	column food_cost_pct
+		lineageTag: 4c352dd9-380e-40ee-b7e2-ea99e7b7eb33
+		isNameInferred
+		sourceColumn: [food_cost_pct]
+
+	partition food_cost_benchmark = calculated
+		mode: import
+		source = DATATABLE("category", STRING, "food_cost_pct", DOUBLE, {{"Antipasti", 0.25}, {"Primi", 0.22}, {"Pesce", 0.38}, {"Carne", 0.32}, {"Pizze", 0.20}, {"Dolci", 0.20}, {"Contorni", 0.15}, {"Bevande", 0.20}, {"Altro", 0.25}})
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CataniaRestaurants"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "82da3a1b-3f21-4cf1-84d1-1e0346438a6a"
+  }
+}

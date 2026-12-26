@@ -1,0 +1,14 @@
+table sim_waste_target
+	lineageTag: f4f92ac2-4a8e-4f0b-8ecc-26453fd544c3
+
+	column 'Waste Target %'
+		dataType: int64
+		formatString: 0
+		lineageTag: a744c239-75fa-46af-b63a-3a78a5475732
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition sim_waste_target = calculated
+		mode: import
+		source = GENERATESERIES(0, 20, 1)
+

@@ -1,0 +1,88 @@
+table fact_menu
+	lineageTag: 442a2639-2304-4a16-ae28-979eca646bfe
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: c1202599-513e-4414-8b9c-6cb5f2b5c5cd
+		summarizeBy: sum
+		sourceColumn: id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column restaurant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c75f93a-a986-463d-93af-fbea4d22f0fc
+		summarizeBy: none
+		sourceColumn: restaurant_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dish_name
+		dataType: string
+		lineageTag: f4889bd7-aade-4849-8910-2f5193ab45db
+		summarizeBy: none
+		sourceColumn: dish_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		lineageTag: 9cbd199d-df45-4bd7-be19-7ac83a24ee5a
+		summarizeBy: none
+		sourceColumn: price
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_available
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7322e789-3c61-4bee-82a7-3034bf89168c
+		summarizeBy: none
+		sourceColumn: is_available
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_inferred
+		dataType: string
+		lineageTag: 9a56d931-a5ea-43fb-89bb-a1e01ea3b536
+		summarizeBy: none
+		sourceColumn: category_inferred
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_menu = m
+		mode: import
+		source =
+				let
+				    Origine = PostgreSQL.Database("localhost:5432", "restaurants"),
+				    public_menu_items = Origine{[Schema="public",Item="menu_items"]}[Data],
+				    #"Colonne selezionate" = Table.SelectColumns(public_menu_items,
+				        {"id", "restaurant_id", "dish_name", "price", "category", "is_available"}),
+				    #"Filtrate righe" = Table.SelectRows(#"Colonne selezionate", each ([price] <> null)),
+				    #"Rinominata categoria" = Table.RenameColumns(#"Filtrate righe",
+				        {{"category", "category_inferred"}}),
+				    #"Modificato tipo" = Table.TransformColumnTypes(#"Rinominata categoria",
+				        {{"category_inferred", type text}})
+				in
+				    #"Modificato tipo"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigazione
+
+	annotation PBI_ResultType = Table
+

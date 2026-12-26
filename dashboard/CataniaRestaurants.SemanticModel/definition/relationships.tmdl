@@ -1,0 +1,18 @@
+relationship fact_menu_to_dim_restaurant
+	fromColumn: fact_menu.restaurant_id
+	toColumn: dim_restaurant.restaurant_id
+
+relationship bridge_restaurant_cuisine_to_dim_restaurant
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_restaurant_cuisine.restaurant_id
+	toColumn: dim_restaurant.restaurant_id
+
+relationship bridge_restaurant_cuisine_to_dim_cuisine
+	crossFilteringBehavior: bothDirections
+	fromColumn: bridge_restaurant_cuisine.cuisine_id
+	toColumn: dim_cuisine.cuisine_id
+
+relationship fact_menu_to_food_cost_benchmark
+	fromColumn: fact_menu.category_inferred
+	toColumn: food_cost_benchmark.category
+

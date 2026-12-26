@@ -1,0 +1,14 @@
+table sim_covers
+	lineageTag: 6d84feec-c70a-4a69-950b-1d2352f1d586
+
+	column Covers
+		dataType: int64
+		formatString: 0
+		lineageTag: f1f39076-b568-44ea-b96f-9891e380b441
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition sim_covers = calculated
+		mode: import
+		source = GENERATESERIES(100, 5000, 100)
+

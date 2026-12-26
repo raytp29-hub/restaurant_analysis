@@ -1,0 +1,55 @@
+/// Share of guests ordering each course. PROVISIONAL assumptions, not derived from the data: change the Order Rate values here and every measure follows. Food Cost comes from food_cost_benchmark.
+table order_mix
+	lineageTag: 33e975f4-4631-43c5-8667-6605efdafc11
+
+	column Course
+		dataType: string
+		lineageTag: 18c4ba6d-4042-45c7-bb8d-b27f54c83989
+		summarizeBy: none
+		sourceColumn: [Course]
+		sortByColumn: Sort
+
+	column Sort
+		dataType: int64
+		isHidden
+		lineageTag: 9a60687e-6b9c-4953-bfcf-fb30ea5ad2a5
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+	column 'Order Rate'
+		dataType: double
+		formatString: 0%
+		lineageTag: aeaeebe0-79ce-4faf-926b-3140094cfb4f
+		summarizeBy: none
+		sourceColumn: [Order Rate]
+
+	column 'Food Cost'
+		dataType: double
+		formatString: 0%
+		lineageTag: f6ae3387-2879-4886-a54a-19546e5abd08
+		summarizeBy: none
+		sourceColumn: [Food Cost]
+
+	partition order_mix = calculated
+		mode: import
+		source =
+				VAR mix =
+				    DATATABLE(
+				        "Course", STRING, "Sort", INTEGER, "Order Rate", DOUBLE,
+				        {{"Starter", 1, 0.40}, {"First course", 2, 0.65}, {"Main course", 3, 0.55}, {"Dessert", 4, 0.30}}
+				    )
+				RETURN
+				    ADDCOLUMNS(
+				        mix,
+				        "Food Cost",
+				            SWITCH(
+				                [Course],
+				                "Starter", LOOKUPVALUE(food_cost_benchmark[food_cost_pct], food_cost_benchmark[category], "Antipasti"),
+				                "First course", LOOKUPVALUE(food_cost_benchmark[food_cost_pct], food_cost_benchmark[category], "Primi"),
+				                "Main course",
+				                    (LOOKUPVALUE(food_cost_benchmark[food_cost_pct], food_cost_benchmark[category], "Pesce")
+				                        + LOOKUPVALUE(food_cost_benchmark[food_cost_pct], food_cost_benchmark[category], "Carne")) / 2,
+				                "Dessert", LOOKUPVALUE(food_cost_benchmark[food_cost_pct], food_cost_benchmark[category], "Dolci")
+				            )
+				    )
+

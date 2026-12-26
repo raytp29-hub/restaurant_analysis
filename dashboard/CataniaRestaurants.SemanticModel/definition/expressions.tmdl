@@ -1,0 +1,15 @@
+expression _restaurants_raw =
+		let
+		    Origine = PostgreSQL.Database("localhost:5432", "restaurants"),
+		    public_restaurants = Origine{[Schema="public",Item="restaurants"]}[Data],
+		    #"Rimosse altre colonne" = Table.SelectColumns(public_restaurants,{"id", "name", "address", "city", "latitude", "longitude", "phone", "website", "cuisine_type", "price_range", "rating_avg", "total_reviews", "source", "source_url"}),
+		    #"Modificato tipo iniziale" = Table.TransformColumnTypes(#"Rimosse altre colonne",{{"total_reviews", Int64.Type}, {"id", Int64.Type}}),
+		    #"Rinominate colonne" = Table.RenameColumns(#"Modificato tipo iniziale",{{"id", "restaurant_id"}})
+		in
+		    #"Rinominate colonne"
+	lineageTag: 679866f1-7703-4d24-873c-55f737523d4f
+
+	annotation PBI_NavigationStepName = Navigazione
+
+	annotation PBI_ResultType = Table
+

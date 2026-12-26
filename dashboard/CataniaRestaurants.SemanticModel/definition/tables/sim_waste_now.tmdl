@@ -1,0 +1,14 @@
+table sim_waste_now
+	lineageTag: 33b88b8f-00c4-4cab-9085-26ee139681ea
+
+	column 'Waste Now %'
+		dataType: int64
+		formatString: 0
+		lineageTag: bdeb6aa2-a230-4963-8010-ad095a434a62
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition sim_waste_now = calculated
+		mode: import
+		source = GENERATESERIES(0, 20, 1)
+

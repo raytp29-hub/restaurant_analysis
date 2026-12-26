@@ -1,0 +1,48 @@
+table dim_cuisine
+	lineageTag: 000ae986-48e0-45c4-ae4f-c581a87e745c
+
+	column cuisine_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b04beed-9405-4318-a488-2cf45cc36e8c
+		summarizeBy: none
+		sourceColumn: cuisine_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuisine_name
+		dataType: string
+		lineageTag: ee926ad8-7f62-48c0-93f7-d86df32b8ae5
+		summarizeBy: none
+		sourceColumn: cuisine_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cuisine = m
+		mode: import
+		source =
+				let
+				    Origine = _restaurants_raw,
+				    #"Rimosse altre colonne" = Table.SelectColumns(Origine,{"cuisine_type"}),
+				    #"Filtrate righe" = Table.SelectRows(#"Rimosse altre colonne", each ([cuisine_type] <> null)),
+				    #"Suddividi colonna in base al delimitatore" = Table.ExpandListColumn(Table.TransformColumns(#"Filtrate righe", {{"cuisine_type", Splitter.SplitTextByDelimiter(", ", QuoteStyle.None), let itemType = (type nullable text) meta [Serialized.Text = true] in type {itemType}}}), "cuisine_type"),
+				    #"Modificato tipo" = Table.TransformColumnTypes(#"Suddividi colonna in base al delimitatore",{{"cuisine_type", type text}}),
+				    #"Testo troncato" = Table.TransformColumns(#"Modificato tipo",{{"cuisine_type", Text.Trim, type text}}),
+				    #"Rimossi duplicati" = Table.Distinct(#"Testo troncato"),
+				    #"Rinominate colonne" = Table.RenameColumns(#"Rimossi duplicati",{{"cuisine_type", "cuisine_name"}}),
+				    #"Aggiunta colonna indice" = Table.AddIndexColumn(#"Rinominate colonne", "Indice", 1, 1, Int64.Type),
+				    #"Riordinate colonne" = Table.ReorderColumns(#"Aggiunta colonna indice",{"Indice", "cuisine_name"}),
+				    #"Rinominate colonne1" = Table.RenameColumns(#"Riordinate colonne",{{"Indice", "cuisine_id"}})
+				in
+				    #"Rinominate colonne1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigazione
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,730 @@
+table _Measures
+	lineageTag: f6da7abb-27fc-460e-a948-12fb5fe2ec46
+
+	measure 'Total Restaurants' = DISTINCTCOUNT(dim_restaurant[restaurant_id])
+		formatString: 0
+		lineageTag: fe78328c-25e9-40ae-9635-c51df2a511cf
+
+		changedProperty = IsHidden
+
+	measure 'Total Menu Items' = COUNTROWS(fact_menu)
+		formatString: 0
+		lineageTag: b5a2973a-1bd8-4773-b7ae-ea0249ab7a92
+
+		changedProperty = IsHidden
+
+	measure 'Total Cuisines' = DISTINCTCOUNT(dim_cuisine[cuisine_id])
+		formatString: 0
+		lineageTag: 3e1cd416-3400-42d2-a412-ff978d0d3da9
+
+		changedProperty = IsHidden
+
+	measure 'Restaurants With Menu' =
+			CALCULATE(
+			    DISTINCTCOUNT(dim_restaurant[restaurant_id]),
+			    fact_menu[restaurant_id] <> BLANK()
+			)
+		formatString: 0
+		lineageTag: 551b7dd7-7a8f-4288-a195-da2a8c49b451
+
+		changedProperty = IsHidden
+
+	measure 'Avg Rating' = AVERAGE(dim_restaurant[rating_avg])
+		formatString: 0.00
+		lineageTag: 87f56e77-f57e-4f5c-aee0-96c34644f2e1
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Reviews' = SUM(dim_restaurant[total_reviews])
+		formatString: 0
+		lineageTag: 486b723e-2267-4b76-983c-a84532fe3cf4
+
+		changedProperty = IsHidden
+
+	measure 'Avg Reviews per Restaurant' = DIVIDE([Total Reviews], [Total Restaurants])
+		lineageTag: 678a54ed-5ae4-4f86-9d9b-60e952922533
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prezzo medio dei piatti di cibo (bevande escluse), solo ristoranti con menu completo.
+	measure 'Avg Dish Price' =
+			CALCULATE(
+			    AVERAGE(fact_menu[price]),
+			    KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"),
+			    KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())
+			)
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 0142adfb-b806-4b11-b553-90059d29f7f3
+
+		changedProperty = IsHidden
+
+	/// Prezzo minimo dei piatti di cibo (bevande escluse), solo ristoranti con menu completo.
+	measure 'Min Dish Price' =
+			CALCULATE(
+			    MIN(fact_menu[price]),
+			    KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"),
+			    KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())
+			)
+		lineageTag: d394bde6-deda-42b4-83bd-887d9e0ae034
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prezzo massimo dei piatti di cibo (bevande escluse), solo ristoranti con menu completo.
+	measure 'Max Dish Price' =
+			CALCULATE(
+			    MAX(fact_menu[price]),
+			    KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"),
+			    KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())
+			)
+		lineageTag: 714ca8ee-d948-469d-92a4-054efad5f46b
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prezzo mediano dei piatti di cibo (bevande escluse), solo ristoranti con menu completo.
+	measure 'Median Dish Price' =
+			CALCULATE(
+			    MEDIAN(fact_menu[price]),
+			    KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"),
+			    KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())
+			)
+		lineageTag: fc976d11-af68-4f3d-a59d-bee8f1982928
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Geocoded Restaurants' =
+			CALCULATE(
+			    [Total Restaurants],
+			    dim_restaurant[has_geocoding] = "Yes"
+			)
+		formatString: 0
+		lineageTag: 3da65c72-19d7-4a45-97d4-f458033584c4
+
+		changedProperty = IsHidden
+
+	measure 'Geocoding Coverage %' = DIVIDE([Geocoded Restaurants], [Total Restaurants])
+		lineageTag: afce8eab-da0b-4fe9-96bc-ef716d869074
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Top Rated Threshold' = 4.5
+		lineageTag: 75404bd3-5e2f-479b-8f66-ee5135bb9a41
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Top Rated Restaurants' =
+			VAR Threshold = [Top Rated Threshold]
+			RETURN
+			CALCULATE(
+			    [Total Restaurants],
+			    FILTER(
+			        ALL(dim_restaurant[rating_avg]),
+			        dim_restaurant[rating_avg] >= Threshold
+			    )
+			)
+		formatString: 0
+		lineageTag: 3d3f2e25-675f-40da-8e5e-a4d4a9cd0bdd
+
+		changedProperty = IsHidden
+
+	measure '% Top Rated' = ```
+			VAR TopRated = 
+			    CALCULATE(
+			        DISTINCTCOUNT(dim_restaurant[restaurant_id]),
+			        dim_restaurant[rating_avg] >= 4.5
+			    )
+			VAR Total = 
+			    DISTINCTCOUNT(dim_restaurant[restaurant_id])
+			RETURN
+			    DIVIDE(TopRated, Total)
+			```
+		lineageTag: e57f43f1-443f-4056-9dbe-b7d7a65ae348
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Correlazione di Pearson tra prezzo mediano del cibo e rating, per ristorante. Solo menu completi, bevande escluse.
+	measure 'Pearson Price-Rating' =
+			VAR pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			            "@x", CALCULATE(MEDIAN(fact_menu[price]), KEEPFILTERS(fact_menu[category_inferred] <> "Bevande")),
+			            "@y", CALCULATE(AVERAGE(dim_restaurant[rating_avg]))
+			        ),
+			        NOT ISBLANK([@x]) && NOT ISBLANK([@y])
+			    )
+			VAR n = COUNTROWS(pts)
+			VAR mx = AVERAGEX(pts, [@x])
+			VAR my = AVERAGEX(pts, [@y])
+			VAR cov = SUMX(pts, ([@x] - mx) * ([@y] - my))
+			VAR sx = SQRT(SUMX(pts, ([@x] - mx) ^ 2))
+			VAR sy = SQRT(SUMX(pts, ([@y] - my) ^ 2))
+			RETURN IF(n >= 3, DIVIDE(cov, sx * sy))
+		formatString: 0.000
+		displayFolder: Correlazioni
+		lineageTag: f0808945-eab5-4d5e-95cd-d6fb781cc623
+
+	/// Correlazione di Pearson tra prezzo mediano del cibo e numero di recensioni, per ristorante. Solo menu completi, bevande escluse.
+	measure 'Pearson Price-Reviews' =
+			VAR pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			            "@x", CALCULATE(MEDIAN(fact_menu[price]), KEEPFILTERS(fact_menu[category_inferred] <> "Bevande")),
+			            "@y", CALCULATE(SUM(dim_restaurant[total_reviews]))
+			        ),
+			        NOT ISBLANK([@x]) && NOT ISBLANK([@y])
+			    )
+			VAR n = COUNTROWS(pts)
+			VAR mx = AVERAGEX(pts, [@x])
+			VAR my = AVERAGEX(pts, [@y])
+			VAR cov = SUMX(pts, ([@x] - mx) * ([@y] - my))
+			VAR sx = SQRT(SUMX(pts, ([@x] - mx) ^ 2))
+			VAR sy = SQRT(SUMX(pts, ([@y] - my) ^ 2))
+			RETURN IF(n >= 3, DIVIDE(cov, sx * sy))
+		formatString: 0.000
+		displayFolder: Correlazioni
+		lineageTag: 0f255c47-488b-4c19-999e-8dcba29582f7
+
+	/// Numero di ristoranti usati nelle correlazioni (menu completo e rating presenti).
+	measure 'Correlation Sample Size' =
+			COUNTROWS(
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			            "@x", CALCULATE(MEDIAN(fact_menu[price]), KEEPFILTERS(fact_menu[category_inferred] <> "Bevande")),
+			            "@y", CALCULATE(AVERAGE(dim_restaurant[rating_avg]))
+			        ),
+			        NOT ISBLANK([@x]) && NOT ISBLANK([@y])
+			    )
+			)
+		formatString: #,0
+		displayFolder: Correlazioni
+		lineageTag: f94b8cf6-cd23-407e-96e9-db7e2173fe08
+
+	/// Etichetta descrittiva della forza della correlazione prezzo-rating
+	measure 'Pearson Price-Rating Label' = VAR r = [Pearson Price-Rating] VAR a = ABS(r) VAR strength = SWITCH(TRUE(), ISBLANK(r), "n/d", a < 0.1, "nessuna correlazione", a < 0.3, "correlazione debole", a < 0.5, "correlazione moderata", "correlazione forte") VAR sign = IF(a >= 0.1, IF(r < 0, " negativa", " positiva"), "") RETURN strength & sign
+		displayFolder: Correlazioni
+		lineageTag: aabd7074-033d-4261-898f-a04a02a1cd84
+
+	/// Etichetta descrittiva della forza della correlazione prezzo-recensioni
+	measure 'Pearson Price-Reviews Label' = VAR r = [Pearson Price-Reviews] VAR a = ABS(r) VAR strength = SWITCH(TRUE(), ISBLANK(r), "n/d", a < 0.1, "nessuna correlazione", a < 0.3, "correlazione debole", a < 0.5, "correlazione moderata", "correlazione forte") VAR sign = IF(a >= 0.1, IF(r < 0, " negativa", " positiva"), "") RETURN strength & sign
+		displayFolder: Correlazioni
+		lineageTag: 3ff75398-e68a-4c6b-9836-c7c4292feb3c
+
+	/// Campione della correlazione in formato leggibile
+	measure 'Correlation Sample Label' = FORMAT([Correlation Sample Size], "0") & " su " & FORMAT([Total Restaurants], "0") & " ristoranti"
+		displayFolder: Correlazioni
+		lineageTag: 26dbf3d9-f965-4c13-a266-187454fdccf2
+
+	/// Test t a due code al 95%, gradi di liberta n-2 calcolati sul campione filtrato.
+	measure 'Pearson Price-Reviews Significance' =
+			VAR r = [Pearson Price-Reviews]
+			VAR n = [Correlation Sample Size]
+			VAR t = DIVIDE(ABS(r) * SQRT(n - 2), SQRT(1 - r * r))
+			VAR tcrit = IF(n > 2, T.INV.2T(0.05, n - 2))
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(r) || n < 4, "campione insufficiente",
+			        t > tcrit, "significativa al 95%",
+			        "non significativa"
+			    )
+		displayFolder: Correlazioni
+		lineageTag: f6f48fdd-147d-43ff-850d-3595c0807e1d
+
+	/// Test t a due code al 95%, gradi di liberta n-2 calcolati sul campione filtrato.
+	measure 'Pearson Price-Rating Significance' =
+			VAR r = [Pearson Price-Rating]
+			VAR n = [Correlation Sample Size]
+			VAR t = DIVIDE(ABS(r) * SQRT(n - 2), SQRT(1 - r * r))
+			VAR tcrit = IF(n > 2, T.INV.2T(0.05, n - 2))
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(r) || n < 4, "campione insufficiente",
+			        t > tcrit, "significativa al 95%",
+			        "non significativa"
+			    )
+		displayFolder: Correlazioni
+		lineageTag: a3c48155-c99d-4187-8c5a-bcaad38daf86
+
+	/// Media tra ristoranti (menu completi) del prezzo mediano degli antipasti. Se un ristorante non ha antipasti usa la mediana di mercato.
+	measure 'Avg Antipasto Price' =
+			VAR fallback =
+			    CALCULATE(
+			        MEDIAN(fact_menu[price]),
+			        fact_menu[category_inferred] = "Antipasti",
+			        REMOVEFILTERS(dim_restaurant),
+			        dim_restaurant[menu_completo] = TRUE()
+			    )
+			RETURN
+			    AVERAGEX(
+			        CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			        COALESCE(CALCULATE(MEDIAN(fact_menu[price]), fact_menu[category_inferred] = "Antipasti"), fallback)
+			    )
+		formatString: "€"#,##0.00
+		displayFolder: Economics\Components
+		lineageTag: c0bc2f8b-3567-46be-b33c-14b49c4e10e5
+
+	/// Media tra ristoranti (menu completi) del prezzo mediano dei primi. Se un ristorante non ha primi usa la mediana di mercato.
+	measure 'Avg Primo Price' =
+			VAR fallback =
+			    CALCULATE(
+			        MEDIAN(fact_menu[price]),
+			        fact_menu[category_inferred] = "Primi",
+			        REMOVEFILTERS(dim_restaurant),
+			        dim_restaurant[menu_completo] = TRUE()
+			    )
+			RETURN
+			    AVERAGEX(
+			        CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			        COALESCE(CALCULATE(MEDIAN(fact_menu[price]), fact_menu[category_inferred] = "Primi"), fallback)
+			    )
+		formatString: "€"#,##0.00
+		displayFolder: Economics\Components
+		lineageTag: 4ad9a8de-0754-4c0e-8f56-fb483f7f3466
+
+	/// Media tra ristoranti (menu completi) del prezzo mediano dei secondi (pesce + carne). Se un ristorante non ha secondi usa la mediana di mercato.
+	measure 'Avg Secondo Price' =
+			VAR fallback =
+			    CALCULATE(
+			        MEDIAN(fact_menu[price]),
+			        fact_menu[category_inferred] IN {"Pesce", "Carne"},
+			        REMOVEFILTERS(dim_restaurant),
+			        dim_restaurant[menu_completo] = TRUE()
+			    )
+			RETURN
+			    AVERAGEX(
+			        CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			        COALESCE(CALCULATE(MEDIAN(fact_menu[price]), fact_menu[category_inferred] IN {"Pesce", "Carne"}), fallback)
+			    )
+		formatString: "€"#,##0.00
+		displayFolder: Economics\Components
+		lineageTag: 3c9e4b4d-ee25-44be-b131-25071bef6e4b
+
+	/// Media tra ristoranti (menu completi) del prezzo mediano dei dolci. Se un ristorante non ha dolci usa la mediana di mercato.
+	measure 'Avg Dolce Price' =
+			VAR fallback =
+			    CALCULATE(
+			        MEDIAN(fact_menu[price]),
+			        fact_menu[category_inferred] = "Dolci",
+			        REMOVEFILTERS(dim_restaurant),
+			        dim_restaurant[menu_completo] = TRUE()
+			    )
+			RETURN
+			    AVERAGEX(
+			        CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			        COALESCE(CALCULATE(MEDIAN(fact_menu[price]), fact_menu[category_inferred] = "Dolci"), fallback)
+			    )
+		formatString: "€"#,##0.00
+		displayFolder: Economics\Components
+		lineageTag: 443df188-1fad-4744-bc43-3a8171e7adf8
+
+	/// STIMA per coperto, bevande escluse: antipasto + primo + secondo + dolce, ognuno al prezzo mediano del ristorante (fallback alla mediana di mercato se la portata manca). Solo menu completi.
+	measure 'Ticket Medio Stimato' = [Avg Antipasto Price] + [Avg Primo Price] + [Avg Secondo Price] + [Avg Dolce Price]
+		formatString: "€"#,##0.00
+		displayFolder: Economics
+		lineageTag: 01b4e74c-d2a6-486a-b96a-ef7de1ea710b
+
+	/// Ampiezza tipica del menu: differenza tra 90o e 10o percentile del prezzo del cibo, media tra ristoranti con menu completo. Robusta ai piatti estremi.
+	measure 'Spread Prezzo Ristorante' =
+			AVERAGEX(
+			    CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			    CALCULATE(
+			        PERCENTILE.INC(fact_menu[price], 0.9) - PERCENTILE.INC(fact_menu[price], 0.1),
+			        KEEPFILTERS(fact_menu[category_inferred] <> "Bevande")
+			    )
+			)
+		formatString: "€"#,##0.00
+		displayFolder: Economics
+		lineageTag: d7f1ca29-f5c8-4d37-9be7-ba67a5e3602e
+
+	/// INDICE, non un ricavo: ticket medio stimato x recensioni totali. Le recensioni sono cumulative e sono solo un proxy grezzo del traffico. Usare per confronti relativi tra ristoranti o zone.
+	measure 'Indice Volume (stima)' =
+			SUMX(
+			    CALCULATETABLE(VALUES(dim_restaurant[restaurant_id]), KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())),
+			    [Ticket Medio Stimato] * CALCULATE(SUM(dim_restaurant[total_reviews]))
+			)
+		formatString: #,0
+		displayFolder: Economics\Estimates
+		lineageTag: 00210399-9753-495e-bec2-e032902cad10
+
+	/// STIMA: margine lordo teorico sul food cost (benchmark di settore per categoria), calcolato sui piatti di cibo dei menu completi. Non pesato sulle vendite reali.
+	measure 'Margine % Stimato' =
+			VAR righe =
+			    CALCULATETABLE(
+			        fact_menu,
+			        KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"),
+			        KEEPFILTERS(dim_restaurant[menu_completo] = TRUE())
+			    )
+			VAR ricavo = SUMX(righe, fact_menu[price])
+			VAR costo = SUMX(righe, fact_menu[price] * RELATED(food_cost_benchmark[food_cost_pct]))
+			RETURN DIVIDE(ricavo - costo, ricavo)
+		formatString: 0.0%
+		displayFolder: Economics\Estimates
+		lineageTag: 373a864d-79d0-45ad-80bb-f56d04859480
+
+	/// INDICE, non un margine reale: Indice Volume x Margine % stimato. Doppia stima, usare solo per confronti relativi.
+	measure 'Indice Margine (stima)' = [Indice Volume (stima)] * [Margine % Stimato]
+		formatString: #,0
+		displayFolder: Economics\Estimates
+		lineageTag: 5cf98e36-ee06-474c-a0c4-ea25ab2bb63c
+
+	/// Ristoranti con almeno 10 piatti di cibo: la base di tutte le misure di prezzo, ticket, margine e correlazione.
+	measure 'Restaurants With Complete Menu' = CALCULATE([Total Restaurants], KEEPFILTERS(dim_restaurant[menu_completo] = TRUE()))
+		formatString: 0
+		lineageTag: 8ebb4420-9282-4ed5-b256-4d40df406028
+
+	/// Dimensione dei pallini sulla mappa: radice delle recensioni, così l'AREA del cerchio è proporzionale alle recensioni e i pochi locali molto recensiti non coprono tutto. Nel tooltip usare [Total Reviews].
+	measure 'Map Bubble Size' = SQRT([Total Reviews])
+		formatString: 0
+		displayFolder: Visual
+		lineageTag: 13d2f5b3-5031-417b-979a-128b13bcd297
+
+	/// Elenco delle cucine del ristorante (o dei ristoranti nel contesto), per i tooltip.
+	measure 'Cucine Ristorante' = CONCATENATEX(VALUES(dim_cuisine[cuisine_name]), dim_cuisine[cuisine_name], ", ", dim_cuisine[cuisine_name], ASC)
+		displayFolder: Visual
+		lineageTag: 430e2a2c-c358-4da3-9915-cf86bf825ebc
+
+	/// Sottotitolo dinamico della mappa in Overview (usare con fx > Valore campo).
+	measure 'Map Subtitle' = FORMAT([Geocoded Restaurants], "0") & " ristoranti geolocalizzati su " & FORMAT([Total Restaurants], "0") & " · l'area del cerchio è proporzionale alle recensioni TripAdvisor"
+		displayFolder: Visual
+		lineageTag: d71098bb-c735-4ef4-940a-4d17a7e2644a
+
+	/// Differenza tra il rating del ristorante e la media degli altri ristoranti nello stesso contesto (toglie solo il filtro sul nome: funziona anche nella pagina tooltip, dove il ristorante arriva come filtro).
+	measure 'Rating vs Mercato' =
+			VAR r = [Avg Rating]
+			VAR mercato = CALCULATE([Avg Rating], REMOVEFILTERS(dim_restaurant[name]))
+			RETURN IF(NOT ISBLANK(r), r - mercato)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Visual
+		lineageTag: 70f6e4cb-b081-4812-a84e-43919ba99855
+
+	/// Posizione del ristorante per numero di recensioni (toglie solo il filtro sul nome, così funziona nella pagina tooltip).
+	measure 'Posizione Recensioni' =
+			VAR pos = RANKX(ALL(dim_restaurant[name]), [Total Reviews], , DESC, Dense)
+			VAR tot = CALCULATE([Total Restaurants], REMOVEFILTERS(dim_restaurant[name]))
+			RETURN IF(HASONEVALUE(dim_restaurant[name]), FORMAT(pos, "0") & "° su " & FORMAT(tot, "0") & " per recensioni")
+		displayFolder: Visual
+		lineageTag: c2d545f4-74f7-4864-9b60-2e0a767464cb
+
+	/// Quota di ristoranti che hanno questa cucina. Un ristorante può avere più cucine, quindi le quote NON sommano a 100%.
+	measure '% Ristoranti con Cucina' = DIVIDE([Total Restaurants], CALCULATE([Total Restaurants], REMOVEFILTERS(dim_cuisine)))
+		formatString: 0%
+		displayFolder: Visual
+		lineageTag: 60a5f7ae-58e1-42e6-8cac-a8eaa475bc24
+
+	/// Nome del ristorante sotto il mouse.
+	measure 'TT Nome' = SELECTEDVALUE(dim_restaurant[name])
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 7d0767f3-7370-4c06-8d58-896cd8276091
+
+	/// Valore del tooltip: fascia di prezzo TripAdvisor.
+	measure 'TT Fascia Prezzo' = SELECTEDVALUE(dim_restaurant[price_range], "n/a")
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 55521ba8-9022-49e5-8115-e52a8415da11
+
+	/// Didascalia del tooltip: rating rispetto alla media (inglese).
+	measure 'TT Rating' =
+			VAR d = [Rating vs Mercato]
+			RETURN
+			    IF(
+			        NOT ISBLANK(d),
+			        SWITCH(
+			            TRUE(),
+			            ABS(d) < 0.05, "in line with average",
+			            d > 0, FORMAT(d, "0.0", "en-US") & " above average",
+			            FORMAT(-d, "0.0", "en-US") & " below average"
+			        )
+			    )
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: eb8197e2-be82-452b-97cf-f1c96f613c1c
+
+	/// Didascalia del tooltip: posizione per recensioni (inglese).
+	measure 'TT Recensioni' =
+			VAR pos = RANKX(ALL(dim_restaurant[name]), [Total Reviews], , DESC, Dense)
+			VAR tot = CALCULATE([Total Restaurants], REMOVEFILTERS(dim_restaurant[name]))
+			RETURN IF(HASONEVALUE(dim_restaurant[name]), "#" & FORMAT(pos, "0") & " of " & FORMAT(tot, "0") & " by reviews")
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: d61e4637-335c-460a-b50f-b391c17a47aa
+
+	/// Ristoranti che hanno sia l'etichetta Italian sia Seafood.
+	measure 'Italian Seafood Restaurants' =
+			VAR it = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Italian")
+			VAR sf = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Seafood")
+			RETURN COUNTROWS(INTERSECT(it, sf)) + 0
+		formatString: 0
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 9d02d9f5-16fb-4933-b96d-2a45dac688d2
+
+	/// Quota di ristoranti Italian + Seafood sul totale.
+	measure 'Italian Seafood Share' = DIVIDE([Italian Seafood Restaurants], [Total Restaurants])
+		formatString: 0%
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 375a5dc7-6e19-4f22-be05-d9a715473ede
+
+	/// Rating medio dei ristoranti Italian + Seafood.
+	measure 'Rating Italian Seafood' =
+			VAR it = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Italian")
+			VAR sf = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Seafood")
+			RETURN CALCULATE([Avg Rating], TREATAS(INTERSECT(it, sf), dim_restaurant[restaurant_id]))
+		formatString: 0.00
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 82c9fbd6-0ecb-44e2-9ce3-f952981da295
+
+	/// Rating medio dei ristoranti che NON sono Italian + Seafood.
+	measure 'Rating Other Restaurants' =
+			VAR it = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Italian")
+			VAR sf = CALCULATETABLE(VALUES(bridge_restaurant_cuisine[restaurant_id]), dim_cuisine[cuisine_name] = "Seafood")
+			VAR altri = EXCEPT(VALUES(dim_restaurant[restaurant_id]), INTERSECT(it, sf))
+			RETURN CALCULATE([Avg Rating], TREATAS(altri, dim_restaurant[restaurant_id]))
+		formatString: 0.00
+		displayFolder: Executive Summary\Helpers
+		lineageTag: fa245551-50bc-45b5-85fb-1de70f3f0075
+
+	/// Quota delle recensioni totali raccolta dal 10% di ristoranti piu recensiti.
+	measure 'Top 10pct Reviews Share' =
+			VAR k = ROUNDUP([Total Restaurants] * 0.1, 0)
+			VAR piuRecensiti = TOPN(k, VALUES(dim_restaurant[restaurant_id]), [Total Reviews], DESC)
+			RETURN DIVIDE(CALCULATE([Total Reviews], piuRecensiti), [Total Reviews])
+		formatString: 0%
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 142e960b-2ba9-4397-8597-f69d34262a67
+
+	/// Quota di ristoranti con rating tra 4,0 e 4,9.
+	measure 'Rating 4.0-4.9 Share' = DIVIDE(CALCULATE([Total Restaurants], KEEPFILTERS(dim_restaurant[rating_avg] >= 4 && dim_restaurant[rating_avg] <= 4.9)), [Total Restaurants])
+		formatString: 0%
+		displayFolder: Executive Summary\Helpers
+		lineageTag: ebf23e50-2fb4-4cb0-b0b7-1e44e5f9d053
+
+	/// Ristoranti con CAP (usati nella pagina Geography).
+	measure 'Restaurants With Postcode' = CALCULATE([Total Restaurants], KEEPFILTERS(NOT ISBLANK(dim_restaurant[postal_code])))
+		formatString: 0
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 09013c6e-7746-40de-9238-49bea2d3d07f
+
+	/// Quota dei ristoranti con CAP concentrata nei 3 CAP con piu ristoranti.
+	measure 'Top 3 Postcodes Share' =
+			VAR caps = FILTER(ADDCOLUMNS(VALUES(dim_restaurant[postal_code]), "@c", [Total Restaurants]), NOT ISBLANK(dim_restaurant[postal_code]))
+			VAR top3 = TOPN(3, caps, [@c], DESC)
+			RETURN DIVIDE(SUMX(top3, [@c]), SUMX(caps, [@c]))
+		formatString: 0%
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 2e9bffec-9398-4bd3-9bdf-f25b24a7edfb
+
+	/// I 3 CAP con piu ristoranti.
+	measure 'Top 3 Postcodes List' =
+			VAR caps = FILTER(ADDCOLUMNS(VALUES(dim_restaurant[postal_code]), "@c", [Total Restaurants]), NOT ISBLANK(dim_restaurant[postal_code]))
+			VAR top3 = TOPN(3, caps, [@c], DESC)
+			RETURN CONCATENATEX(top3, dim_restaurant[postal_code], ", ", [@c], DESC)
+		displayFolder: Executive Summary\Helpers
+		lineageTag: 13ff9814-d4c2-4432-80da-a66f1049c89b
+
+	measure 'ES Subtitle' = "Catania · " & FORMAT([Total Restaurants], "#,0", "en-US") & " restaurants · " & FORMAT([Total Reviews], "#,0", "en-US") & " TripAdvisor reviews · " & FORMAT([Total Menu Items], "#,0", "en-US") & " menu items"
+		displayFolder: Executive Summary
+		lineageTag: 070561c5-0b7a-49bd-891a-3aead44b89a1
+
+	measure 'ES Caption Restaurants' = FORMAT([Geocoded Restaurants], "0") & " on the map · " & FORMAT([Restaurants With Postcode], "0") & " with postcode"
+		displayFolder: Executive Summary
+		lineageTag: d429ae08-ae07-4013-a10f-d5ea36637d6f
+
+	measure 'ES Caption Reviews' = "median " & FORMAT(MEDIAN(dim_restaurant[total_reviews]), "#,0", "en-US") & " per restaurant"
+		displayFolder: Executive Summary
+		lineageTag: 69378cad-c8e2-4fb8-ae81-7dc284a86947
+
+	measure 'ES Caption Rating' = FORMAT([% Top Rated], "0%", "en-US") & " rated 4.5 or higher"
+		displayFolder: Executive Summary
+		lineageTag: c6e1c4ef-74d2-4aff-aa6a-424680695690
+
+	measure 'ES Caption Segment' = FORMAT([Italian Seafood Restaurants], "0") & " of " & FORMAT([Total Restaurants], "0") & " restaurants"
+		displayFolder: Executive Summary
+		lineageTag: d1b95d9c-925a-4e2f-8c20-b6d0622f67d7
+
+	measure 'ES Caption Ticket' = "drinks excluded · " & FORMAT([Restaurants With Complete Menu], "0") & " full menus"
+		displayFolder: Executive Summary
+		lineageTag: ff0045ba-5f73-4930-baef-b9f468e13e44
+
+	/// Finding 1 - Italian + seafood: the largest segment has no quality edge.
+	measure 'ES Finding 1' =
+			VAR sh = [Italian Seafood Share]
+			VAR r1 = [Rating Italian Seafood]
+			VAR r2 = [Rating Other Restaurants]
+			VAR diff = r1 - r2
+			VAR conf = SWITCH(TRUE(), ABS(diff) < 0.1, "in line with", diff > 0, "above", "below")
+			RETURN
+			    FORMAT(sh, "0%", "en-US") & " of restaurants (" & FORMAT([Italian Seafood Restaurants], "0") & " of " & FORMAT([Total Restaurants], "0")
+			        & ") combine Italian cuisine and seafood, the largest cuisine combination in the city. Their average rating ("
+			        & FORMAT(r1, "0.00", "en-US") & ") is " & conf & " the rest of the market (" & FORMAT(r2, "0.00", "en-US") & ")"
+			        & IF(ABS(diff) < 0.1, ": no quality edge, so competition happens on price and location.", ".")
+		displayFolder: Executive Summary
+		lineageTag: 3e1a3b89-5b67-4886-a83d-14431c49cfba
+
+	/// Finding 2 - ratings are compressed, reviews are concentrated.
+	measure 'ES Finding 2' =
+			VAR k = ROUNDUP([Total Restaurants] * 0.1, 0)
+			RETURN
+			    FORMAT([Rating 4.0-4.9 Share], "0%", "en-US") & " of restaurants score between 4.0 and 4.9, so ratings barely separate them. Visibility does: the top 10% ("
+			        & FORMAT(k, "0") & " restaurants) collect " & FORMAT([Top 10pct Reviews Share], "0%", "en-US") & " of all "
+			        & FORMAT([Total Reviews], "#,0", "en-US") & " reviews."
+		displayFolder: Executive Summary
+		lineageTag: 6398ac1e-7d99-4e6c-b3e4-13911663f661
+
+	/// Finding 3 - price does not explain rating or popularity.
+	measure 'ES Finding 3' =
+			VAR n = [Correlation Sample Size]
+			VAR r1 = [Pearson Price-Rating]
+			VAR r2 = [Pearson Price-Reviews]
+			VAR s1 = [Pearson Price-Rating Significance] = "significativa al 95%"
+			VAR s2 = [Pearson Price-Reviews Significance] = "significativa al 95%"
+			VAR l1 = SWITCH(TRUE(), ABS(r1) < 0.1, "no correlation", ABS(r1) < 0.3, "a weak correlation", ABS(r1) < 0.5, "a moderate correlation", "a strong correlation")
+			VAR l2 = SWITCH(TRUE(), ABS(r2) < 0.1, "no correlation", ABS(r2) < 0.3, "a weak correlation", ABS(r2) < 0.5, "a moderate correlation", "a strong correlation")
+			RETURN
+			    "Across " & FORMAT(n, "0") & " restaurants with a full menu, the median dish price shows " & l1
+			        & " with rating (r = " & FORMAT(r1, "0.00", "en-US") & IF(s1, ", significant", ", not significant")
+			        & ") and " & l2 & " with review count (r = " & FORMAT(r2, "0.00", "en-US") & IF(s2, ", significant", ", not significant") & ")."
+			        & IF(NOT s1 && NOT s2, " Price is not what makes a restaurant successful here.", "")
+		displayFolder: Executive Summary
+		lineageTag: d012064a-d0e2-48ba-a44e-8d50b0c28c51
+
+	/// Finding 4 - supply is concentrated in three postcodes.
+	measure 'ES Finding 4' =
+			"Three postcodes (" & [Top 3 Postcodes List] & ") hold " & FORMAT([Top 3 Postcodes Share], "0%", "en-US") & " of the "
+			    & FORMAT([Restaurants With Postcode], "0") & " restaurants with a known address: this is where direct competition is highest. Low density elsewhere may reflect low foot traffic rather than an untapped opportunity."
+		displayFolder: Executive Summary
+		lineageTag: 1c937de3-562d-4383-a015-d0183b53b388
+
+	measure 'ES Methodology' =
+			"Data scraped from TripAdvisor with Scrapy and stored in PostgreSQL. Menu items are categorised in Python with unit-tested rules, then modelled in Power BI as a star schema. Price metrics use only the "
+			    & FORMAT([Restaurants With Complete Menu], "0") & " restaurants with a full menu (10+ food items, drinks excluded)."
+		displayFolder: Executive Summary
+		lineageTag: a6da2544-0d5e-46dd-982b-a6e42667e4c8
+
+	measure 'ES Limitations' =
+			VAR nMenu = [Restaurants With Complete Menu]
+			VAR nMid = CALCULATE([Restaurants With Complete Menu], KEEPFILTERS(dim_restaurant[price_range] = "€€ - €€€"))
+			VAR noCap = [Total Restaurants] - [Restaurants With Postcode]
+			RETURN
+			    "Full menus are available for " & FORMAT(nMenu, "0") & " of " & FORMAT([Total Restaurants], "0") & " restaurants, " & FORMAT(nMid, "0")
+			        & " of them mid-range (€€-€€€), so price tiers cannot be compared. " & FORMAT(noCap, "0")
+			        & " restaurants have no address and are excluded from the geography. Review counts are cumulative and used only as a popularity proxy; margins are theoretical, based on industry food-cost benchmarks."
+		displayFolder: Executive Summary
+		lineageTag: 83cdd0d6-6936-41a5-a359-f4c9f57fc304
+
+	/// Valore del tooltip: rating con un decimale.
+	measure 'TT Rating Value' = IF(NOT ISBLANK([Avg Rating]), FORMAT([Avg Rating], "0.0", "en-US"))
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 92485b87-dd96-4409-ac2c-2c0c79ec6064
+
+	/// Valore del tooltip: recensioni con separatore delle migliaia.
+	measure 'TT Reviews Value' = FORMAT([Total Reviews], "#,0", "en-US")
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 5b86e5e9-dd69-4f08-9fa9-19e281ac67b8
+
+	/// Valore del tooltip: conto stimato a persona, solo se il ristorante ha un menu completo.
+	measure 'TT Bill' = IF([Restaurants With Complete Menu] > 0, FORMAT([Ticket Medio Stimato], "€#,0", "en-US"), "—")
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: e54e62ee-ae29-485e-90a8-f7ab6a2b291f
+
+	/// Didascalia del tooltip per il conto stimato.
+	measure 'TT Bill Caption' = IF([Restaurants With Complete Menu] > 0, "per person, drinks excluded", "no full menu available")
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 20492081-2dc3-4986-8732-2af118aecc15
+
+	/// Didascalia fissa del tooltip per la fascia di prezzo (le etichette di riferimento accettano solo campi).
+	measure 'TT Price Caption' = "TripAdvisor tier"
+		displayFolder: Visual\Tooltip mappa
+		lineageTag: 71154bc2-53cb-4091-b9d4-f9118dc07271
+
+	/// Average price per course, same basis as Ticket Medio Stimato. The total is the four-course bill.
+	measure 'Course Price' = SUMX(order_mix, SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: 46b6340d-710e-4c2d-899a-0b88fff1066d
+
+	/// ASSUMPTION: share of guests ordering the course.
+	measure 'Course Order Rate' = IF(HASONEVALUE(order_mix[Course]), MAX(order_mix[Order Rate]))
+		formatString: 0%
+		displayFolder: Menu Engineering
+		lineageTag: 9a77a5b4-e095-4d1d-8002-f9fd0e01c9fa
+
+	/// SIMULATION: course prices weighted by order_mix[Order Rate]. Food only, drinks excluded.
+	measure 'Simulated Bill' = SUMX(order_mix, order_mix[Order Rate] * SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: 6c9db7cb-1b3c-4ca2-8a86-a38e0b0705f4
+
+	/// SIMULATION: benchmark ingredient cost per guest, before waste.
+	measure 'Ingredient Cost' = SUMX(order_mix, order_mix[Order Rate] * order_mix[Food Cost] * SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: 1439bdd0-5d8e-4cea-83a3-60c272db5276
+
+	/// Ingredient cost over simulated bill, before waste.
+	measure 'Ingredient Cost %' = DIVIDE([Ingredient Cost], [Simulated Bill])
+		formatString: 0.0%
+		displayFolder: Menu Engineering
+		lineageTag: 93b58103-41ef-4646-96b3-ea8fec913cf3
+
+	/// Purchases needed per guest at the current waste. Waste is a share of purchases, so cost is divided by (1 - waste).
+	measure 'Purchases Per Guest Now' = DIVIDE([Ingredient Cost], 1 - SELECTEDVALUE(sim_waste_now[Waste Now %], 10) / 100)
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: b3c3dbba-3ac7-4f88-977e-8e128cc6db2f
+
+	/// Purchases needed per guest at the target waste.
+	measure 'Purchases Per Guest Target' = DIVIDE([Ingredient Cost], 1 - SELECTEDVALUE(sim_waste_target[Waste Target %], 5) / 100)
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: e17138e7-260e-417a-b53a-118abbc5dc8a
+
+	/// Simulated bill minus purchases at the current waste. Staff, rent and other costs are not included.
+	measure 'Margin Per Guest Now' = [Simulated Bill] - [Purchases Per Guest Now]
+		formatString: "€"#,##0.00
+		displayFolder: Menu Engineering
+		lineageTag: ffcc490b-032d-45a3-be33-abf2d423b2cc
+
+	/// SIMULATION: saving on purchases when waste moves from current to target, for the selected covers. Negative means extra cost.
+	measure 'Waste Savings' = ([Purchases Per Guest Now] - [Purchases Per Guest Target]) * SELECTEDVALUE(sim_covers[Covers], 1000)
+		formatString: "€"#,##0
+		displayFolder: Menu Engineering
+		lineageTag: c1821478-d535-438c-9945-781bea4f5c9c
+
+	column 'Colonna 1'
+		dataType: string
+		isHidden
+		lineageTag: 1b088264-56d3-492d-8b1f-b36cbcabd26d
+		summarizeBy: none
+		sourceColumn: Colonna 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Origine = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonna 1" = _t])
+				in
+				  Origine
+
+	annotation PBI_NavigationStepName = Navigazione
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,211 @@
+table dim_restaurant
+	lineageTag: 4b493b4a-a8f8-47a1-9b61-3afd43215f95
+
+	column restaurant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 377caf05-41d1-47f0-a4bc-6e730a85576c
+		summarizeBy: none
+		sourceColumn: restaurant_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 466e03a4-58f7-45fe-b9bc-605d4e909f37
+		summarizeBy: none
+		sourceColumn: name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column address
+		dataType: string
+		lineageTag: 8140a53f-5517-4749-99e1-157c1e1fae04
+		summarizeBy: none
+		sourceColumn: address
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 1c7c50b8-8c18-4c28-bc00-af35861ae354
+		summarizeBy: none
+		sourceColumn: city
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: d233bd32-19e2-40aa-b714-25c47670f23f
+		summarizeBy: none
+		sourceColumn: latitude
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 291fbbaa-1bee-4992-bf46-b7dbe34b6e5e
+		summarizeBy: none
+		sourceColumn: longitude
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column phone
+		dataType: string
+		lineageTag: c01c6255-6030-4c98-900b-f599474ae391
+		summarizeBy: none
+		sourceColumn: phone
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column website
+		dataType: string
+		lineageTag: a652022f-2e0f-4532-bbfd-fd201e7fef5f
+		summarizeBy: none
+		sourceColumn: website
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_range
+		dataType: string
+		lineageTag: 74aa197b-cdb7-4466-9b41-6bc4ca5f3d94
+		summarizeBy: none
+		sourceColumn: price_range
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating_avg
+		dataType: double
+		lineageTag: 8fd78747-0eda-4e92-9869-05e11bc2cf06
+		summarizeBy: sum
+		sourceColumn: rating_avg
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: 3199e4e8-df6d-4b44-a6d9-d13d402383bb
+		summarizeBy: sum
+		sourceColumn: total_reviews
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: b7a27ca7-3b6b-4049-824a-e3ed3e96866a
+		summarizeBy: none
+		sourceColumn: source
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_url
+		dataType: string
+		lineageTag: c08fac43-5b58-4e5c-bbc1-9b3b3ccbfdd2
+		summarizeBy: none
+		sourceColumn: source_url
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_geocoding
+		dataType: string
+		lineageTag: 4f95dc82-f829-48ce-8059-a19198fad6dd
+		summarizeBy: none
+		sourceColumn: has_geocoding
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column street
+		dataType: string
+		lineageTag: 5c36d348-17fb-4cca-aa0a-7c4787fde70c
+		summarizeBy: none
+		sourceColumn: street
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column postal_code
+		dataType: string
+		lineageTag: 2c6142b3-2622-465a-91d6-5788643777e3
+		summarizeBy: none
+		sourceColumn: postal_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// TRUE se il ristorante ha almeno 10 piatti di cibo (bevande escluse). Esclude dalle analisi di prezzo i menu scrapati in modo incompleto.
+	column menu_completo =
+			VAR n = COUNTROWS(FILTER(RELATEDTABLE(fact_menu), fact_menu[category_inferred] <> "Bevande"))
+			RETURN n >= 10
+		dataType: boolean
+		displayFolder: Qualità dati
+		lineageTag: 8ffa2a21-c583-4c6a-b6c5-bd60b51f9a6a
+
+	partition dim_restaurant = m
+		mode: import
+		source =
+				let
+				    Origine = _restaurants_raw,
+				    #"Aggiunta colonna personalizzata" = Table.AddColumn(Origine, "has_geocoding", each if [latitude] = null then "No" else "Yes"),
+				    #"Modificato tipo" = Table.TransformColumnTypes(#"Aggiunta colonna personalizzata",{{"longitude", type number}, {"latitude", type number}}),
+				    #"Sostituito valore" = Table.ReplaceValue(#"Modificato tipo","$","€",Replacer.ReplaceText,{"price_range"}),
+				    #"Aggiunta colonna personalizzata1" = Table.AddColumn(#"Sostituito valore", "street", each let
+				    src = [address] ?? "",
+				    firstPart = Text.Trim(Text.Split(src, ","){0}),
+				    digitPos = Text.PositionOfAny(firstPart, {"0".."9"}),
+				    streetOnly = if digitPos > 0 then Text.Start(firstPart, digitPos) else firstPart,
+				    normalized = Text.Proper(Text.Trim(streetOnly))
+				in
+				    normalized),
+				    #"Aggiunta colonna personalizzata2" = Table.AddColumn(#"Aggiunta colonna personalizzata1", "postal_code", each let
+				    src = [address] ?? "",
+				    parts = Text.Split(src, " "),
+				    cap = List.Select(parts, each Text.Length(Text.Select(_, {"0".."9"})) = 5)
+				in
+				    if List.Count(cap) > 0 then Text.Select(cap{0}, {"0".."9"}) else null),
+				    #"Rimossa cuisine_type" = Table.RemoveColumns(#"Aggiunta colonna personalizzata2",{"cuisine_type"})
+				in
+				    #"Rimossa cuisine_type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigazione
+
+	annotation PBI_ResultType = Table
+
