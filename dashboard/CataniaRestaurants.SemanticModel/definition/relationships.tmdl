@@ -16,3 +16,7 @@ relationship fact_menu_to_food_cost_benchmark
 	fromColumn: fact_menu.category_inferred
 	toColumn: food_cost_benchmark.category
 
+relationship menu_item_ingredients_to_fact_menu
+	fromColumn: menu_item_ingredients.menu_item_id
+	toColumn: fact_menu.id
+

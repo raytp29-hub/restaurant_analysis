@@ -654,56 +654,119 @@ table _Measures
 	/// Average price per course, same basis as Ticket Medio Stimato. The total is the four-course bill.
 	measure 'Course Price' = SUMX(order_mix, SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: 46b6340d-710e-4c2d-899a-0b88fff1066d
 
 	/// ASSUMPTION: share of guests ordering the course.
 	measure 'Course Order Rate' = IF(HASONEVALUE(order_mix[Course]), MAX(order_mix[Order Rate]))
 		formatString: 0%
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: 9a77a5b4-e095-4d1d-8002-f9fd0e01c9fa
 
 	/// SIMULATION: course prices weighted by order_mix[Order Rate]. Food only, drinks excluded.
 	measure 'Simulated Bill' = SUMX(order_mix, order_mix[Order Rate] * SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: 6c9db7cb-1b3c-4ca2-8a86-a38e0b0705f4
 
 	/// SIMULATION: benchmark ingredient cost per guest, before waste.
 	measure 'Ingredient Cost' = SUMX(order_mix, order_mix[Order Rate] * order_mix[Food Cost] * SWITCH(order_mix[Course], "Starter", [Avg Antipasto Price], "First course", [Avg Primo Price], "Main course", [Avg Secondo Price], "Dessert", [Avg Dolce Price]))
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: 1439bdd0-5d8e-4cea-83a3-60c272db5276
 
 	/// Ingredient cost over simulated bill, before waste.
 	measure 'Ingredient Cost %' = DIVIDE([Ingredient Cost], [Simulated Bill])
 		formatString: 0.0%
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: 93b58103-41ef-4646-96b3-ea8fec913cf3
 
 	/// Purchases needed per guest at the current waste. Waste is a share of purchases, so cost is divided by (1 - waste).
 	measure 'Purchases Per Guest Now' = DIVIDE([Ingredient Cost], 1 - SELECTEDVALUE(sim_waste_now[Waste Now %], 10) / 100)
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: b3c3dbba-3ac7-4f88-977e-8e128cc6db2f
 
 	/// Purchases needed per guest at the target waste.
 	measure 'Purchases Per Guest Target' = DIVIDE([Ingredient Cost], 1 - SELECTEDVALUE(sim_waste_target[Waste Target %], 5) / 100)
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: e17138e7-260e-417a-b53a-118abbc5dc8a
 
 	/// Simulated bill minus purchases at the current waste. Staff, rent and other costs are not included.
 	measure 'Margin Per Guest Now' = [Simulated Bill] - [Purchases Per Guest Now]
 		formatString: "€"#,##0.00
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: ffcc490b-032d-45a3-be33-abf2d423b2cc
 
 	/// SIMULATION: saving on purchases when waste moves from current to target, for the selected covers. Negative means extra cost.
 	measure 'Waste Savings' = ([Purchases Per Guest Now] - [Purchases Per Guest Target]) * SELECTEDVALUE(sim_covers[Covers], 1000)
 		formatString: "€"#,##0
-		displayFolder: Menu Engineering
+		displayFolder: Bill & Waste Simulation
 		lineageTag: c1821478-d535-438c-9945-781bea4f5c9c
+
+	/// Priced menu items, drinks excluded.
+	measure 'Food Items' = CALCULATE(COUNTROWS(fact_menu), KEEPFILTERS(fact_menu[category_inferred] <> "Bevande"))
+		formatString: #,0
+		displayFolder: Menu Ingredients
+		lineageTag: 0ab12f5e-eadf-424c-ae40-76af34dc307f
+
+	/// Food items whose name mentions at least one known ingredient.
+	measure 'Items Naming Ingredients' = DISTINCTCOUNT(menu_item_ingredients[menu_item_id])
+		formatString: #,0
+		displayFolder: Menu Ingredients
+		lineageTag: 4199c693-ac94-47f9-9ec2-d996e208ea1c
+
+	/// Share of food items whose name mentions at least one known ingredient. The rest is not analysed.
+	measure 'Ingredient Coverage' = DIVIDE([Items Naming Ingredients], [Food Items])
+		formatString: 0%
+		displayFolder: Menu Ingredients
+		lineageTag: 44d0e352-f784-44d2-8d1d-c225fe27c059
+
+	/// Restaurants naming the selected ingredients in at least one dish.
+	measure 'Menus With Ingredient' = CALCULATE(DISTINCTCOUNT(fact_menu[restaurant_id]), menu_item_ingredients)
+		formatString: 0
+		displayFolder: Menu Ingredients
+		lineageTag: 1da92de6-e02d-412a-9571-bf5f41f01760
+
+	/// Share of full menus naming the ingredient. A minimum: dishes may contain it without saying so.
+	measure '% Menus With Ingredient' = DIVIDE([Menus With Ingredient], [Restaurants With Complete Menu])
+		formatString: 0%
+		displayFolder: Menu Ingredients
+		lineageTag: 712cf658-a08d-4296-adaf-9beab2dad2cf
+
+	/// Distinct ingredients named in a menu, summed across restaurants.
+	measure 'Ingredients Per Menu' = SUMX(VALUES(dim_restaurant[restaurant_id]), CALCULATE(DISTINCTCOUNT(menu_item_ingredients[ingredient])))
+		formatString: #,0
+		displayFolder: Menu Ingredients
+		lineageTag: 7d4ce642-01d1-43b2-b493-baf44d730856
+
+	/// Ingredients named in at least two different dishes of the same menu, summed across restaurants.
+	measure 'Ingredients Reused' =
+			SUMX(
+			    VALUES(dim_restaurant[restaurant_id]),
+			    COUNTROWS(
+			        FILTER(
+			            CALCULATETABLE(VALUES(menu_item_ingredients[ingredient])),
+			            CALCULATE(DISTINCTCOUNT(menu_item_ingredients[dish_key])) >= 2
+			        )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Menu Ingredients
+		lineageTag: 14a08eaa-c56f-4ef9-acdd-3b28107e9b3b
+
+	/// Share of named ingredients that appear in at least two dishes of the same menu.
+	measure 'Ingredient Reuse %' = DIVIDE([Ingredients Reused], [Ingredients Per Menu])
+		formatString: 0%
+		displayFolder: Menu Ingredients
+		lineageTag: 85ea52fb-6b3d-414a-8193-ac3a2de9d03a
+
+	/// Average number of distinct ingredients named in a full menu.
+	measure 'Avg Ingredients Per Menu' = DIVIDE([Ingredients Per Menu], [Restaurants With Complete Menu])
+		formatString: 0.0
+		displayFolder: Menu Ingredients
+		lineageTag: 43314b67-25d7-445d-8613-8b410957a92e
 
 	column 'Colonna 1'
 		dataType: string

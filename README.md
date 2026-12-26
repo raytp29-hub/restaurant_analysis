@@ -36,12 +36,15 @@ TripAdvisor ──→ Scrapy + Playwright ──→ PostgreSQL ──→ Power B
 | Storage | PostgreSQL, SQLAlchemy | Relational schema; updates never overwrite stored data with missing values |
 | Enrichment | Python, geopy, Overture Maps | Coordinates for all 230 restaurants |
 | Categorisation | Python | Rule-based, unit-tested dish categories in Italian, English and Thai |
-| Modelling | Power BI, DAX | Star schema, 79 measures |
+| Ingredients | Python | Ingredients named in each dish, in Italian and English |
+| Modelling | Power BI, DAX | Star schema, 88 measures |
 
 ## Data model
 
 ```
 dim_cuisine ──< bridge_restaurant_cuisine >── dim_restaurant ──< fact_menu >── food_cost_benchmark
+                                                                    │
+                                                                    └──< menu_item_ingredients
 ```
 
 ## Dashboard
@@ -52,11 +55,14 @@ dim_cuisine ──< bridge_restaurant_cuisine >── dim_restaurant ──< fac
 | Overview | Who is in the market, and where? |
 | Geography | Where is competition concentrated? |
 | Menu Economics | How do prices and estimated margins vary? |
-| Menu Engineering | What is the effect of order mix and food waste on the margin per guest? |
+| Menu Ingredients | Which ingredients do menus name, and how often are they reused? |
+| Bill & Waste Simulation | What is the effect of order mix and food waste on the margin per guest? |
 
-**Menu Engineering is a simulation.** The share of guests ordering each course (starter 40%, first course 65%, main course 55%, dessert 30%) is a provisional assumption, not a result of the data. All four values live in the `order_mix` table.
+**Menu Ingredients counts literal mentions only.** About 39% of food items name a known ingredient; recipes are never guessed, so every share is a minimum.
 
-The report is stored as a Power BI project: open `dashboard/CataniaRestaurants.pbip` in Power BI Desktop and select **Refresh**. It reads PostgreSQL at `localhost:5432`, database `restaurants`.
+**Bill & Waste Simulation is a what-if tool.** The share of guests ordering each course (starter 40%, first course 65%, main course 55%, dessert 30%) is a provisional assumption, not a result of the data. All four values live in the `order_mix` table.
+
+The report is stored as a Power BI project. Build the ingredient table once with `python scripts/update_ingredients.py`, then open `dashboard/CataniaRestaurants.pbip` in Power BI Desktop and select **Refresh**. It reads PostgreSQL at `localhost:5432`, database `restaurants`.
 
 ## Setup
 
@@ -83,9 +89,10 @@ The spider respects `robots.txt` and identifies itself. In December 2026 TripAdv
 ## Checks
 
 ```powershell
-python -m pytest -q test_parsing.py test_categorization.py test_cuisine_sync.py test_discovery.py
+python -m pytest -q test_parsing.py test_categorization.py test_menu_ingredients.py test_cuisine_sync.py test_discovery.py
 python scripts/audit_data.py                     # coverage and duplicates, read-only
 python scripts/update_categories.py --dry-run    # category preview, no writes
+python scripts/update_ingredients.py --dry-run   # ingredient preview, no writes
 python scripts/add_cuisines.py                   # missing cuisine links, preview only
 ```
 

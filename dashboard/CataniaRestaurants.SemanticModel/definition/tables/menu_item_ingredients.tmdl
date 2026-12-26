@@ -1,0 +1,41 @@
+/// Ingredients literally named in each dish, one row per dish and ingredient. Built by scripts/update_ingredients.py. Dishes that name no ingredient are absent.
+table menu_item_ingredients
+	lineageTag: 6156dfeb-ce73-4c0f-b2e1-5833f558d79b
+
+	column menu_item_id
+		dataType: int64
+		isHidden
+		lineageTag: 7f24db27-a959-4839-9b1b-4159b1fe644a
+		summarizeBy: none
+		sourceColumn: menu_item_id
+
+	column ingredient
+		dataType: string
+		lineageTag: f48b769f-d26d-4f01-950e-2d76f7a78373
+		summarizeBy: none
+		sourceColumn: ingredient
+
+	column family
+		dataType: string
+		lineageTag: 1b8cda7d-a3b4-4540-a8c7-28446303bfe0
+		summarizeBy: none
+		sourceColumn: family
+
+	column dish_key
+		dataType: string
+		isHidden
+		lineageTag: c68cb63f-7426-4393-ad4d-ea745008d28b
+		summarizeBy: none
+		sourceColumn: dish_key
+
+	partition menu_item_ingredients = m
+		mode: import
+		source =
+				let
+				    Origine = PostgreSQL.Database("localhost:5432", "restaurants"),
+				    Tabella = Origine{[Schema="public",Item="menu_item_ingredients"]}[Data],
+				    Colonne = Table.SelectColumns(Tabella, {"menu_item_id", "ingredient", "family", "dish_key"}),
+				    Tipi = Table.TransformColumnTypes(Colonne, {{"menu_item_id", Int64.Type}})
+				in
+				    Tipi
+
