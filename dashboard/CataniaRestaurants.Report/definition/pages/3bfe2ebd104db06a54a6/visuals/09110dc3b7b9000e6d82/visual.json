@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_restaurant.name",
-              "nativeQueryRef": "name",
+              "nativeQueryRef": "Restaurant",
               "displayName": "Restaurant"
             },
             {
@@ -42,7 +42,7 @@
                 }
               },
               "queryRef": "dim_restaurant.price_range",
-              "nativeQueryRef": "price_range",
+              "nativeQueryRef": "Price range",
               "displayName": "Price range"
             },
             {
@@ -57,7 +57,7 @@
                 }
               },
               "queryRef": "_Measures.Avg Rating",
-              "nativeQueryRef": "Avg Rating",
+              "nativeQueryRef": "Rating",
               "displayName": "Rating"
             }
           ]
@@ -67,13 +67,13 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "dim_restaurant"
+                    "Entity": "_Measures"
                   }
                 },
-                "Property": "name"
+                "Property": "Avg Rating"
               }
             },
             "direction": "Descending"

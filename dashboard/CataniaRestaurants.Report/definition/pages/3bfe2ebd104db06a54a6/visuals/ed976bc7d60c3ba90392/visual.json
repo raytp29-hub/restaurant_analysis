@@ -59,7 +59,7 @@
                 }
               },
               "queryRef": "_Measures.Cucine Ristorante",
-              "nativeQueryRef": "Cucine Ristorante",
+              "nativeQueryRef": "Cuisines",
               "displayName": "Cuisines"
             },
             {
@@ -93,7 +93,7 @@
                 }
               },
               "queryRef": "Min(dim_restaurant.price_range)",
-              "nativeQueryRef": "Prime price_range",
+              "nativeQueryRef": "Price range",
               "displayName": "Price range"
             }
           ]

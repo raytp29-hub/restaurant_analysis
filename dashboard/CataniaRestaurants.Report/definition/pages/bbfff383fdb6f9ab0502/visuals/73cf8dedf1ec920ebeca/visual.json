@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_cuisine.cuisine_name",
-              "nativeQueryRef": "cuisine_name",
+              "nativeQueryRef": "Cuisine",
               "displayName": "Cuisine"
             },
             {
@@ -56,7 +56,7 @@
                 }
               },
               "queryRef": "_Measures.Restaurants With Complete Menu",
-              "nativeQueryRef": "Restaurants With Complete Menu",
+              "nativeQueryRef": "Full menus",
               "displayName": "Full menus"
             },
             {
@@ -85,7 +85,7 @@
                 }
               },
               "queryRef": "_Measures.Ticket Medio Stimato",
-              "nativeQueryRef": "Ticket Medio Stimato",
+              "nativeQueryRef": "Four-course bill (est.)",
               "displayName": "Four-course bill (est.)"
             },
             {
@@ -100,7 +100,7 @@
                 }
               },
               "queryRef": "_Measures.Margine % Stimato",
-              "nativeQueryRef": "Margine % Stimato",
+              "nativeQueryRef": "Margin % (est.)",
               "displayName": "Margin % (est.)"
             }
           ]

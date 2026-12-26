@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Ticket Medio Stimato",
-              "nativeQueryRef": "Ticket Medio Stimato",
+              "nativeQueryRef": "Four-course bill (est.)",
               "displayName": "Four-course bill (est.)"
             }
           ]

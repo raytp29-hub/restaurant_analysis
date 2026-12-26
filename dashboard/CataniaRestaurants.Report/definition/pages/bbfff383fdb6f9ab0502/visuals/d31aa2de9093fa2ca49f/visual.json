@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Indice Margine (stima)",
-              "nativeQueryRef": "Indice Margine (stima)",
+              "nativeQueryRef": "Margin index (est.)",
               "displayName": "Margin index (est.)"
             }
           ]

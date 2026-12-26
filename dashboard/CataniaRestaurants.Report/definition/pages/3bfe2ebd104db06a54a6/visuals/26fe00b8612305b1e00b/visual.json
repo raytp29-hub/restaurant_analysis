@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_cuisine.cuisine_name",
-              "nativeQueryRef": "cuisine_name",
+              "nativeQueryRef": "Cuisine",
               "active": true,
               "displayName": "Cuisine"
             }

@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Spread Prezzo Ristorante",
-              "nativeQueryRef": "Spread Prezzo Ristorante",
+              "nativeQueryRef": "Typical price spread",
               "format": "#,0.00 \"€\";-#,0.00 \"€\";#,0.00 \"€\"",
               "displayName": "Typical price spread"
             }

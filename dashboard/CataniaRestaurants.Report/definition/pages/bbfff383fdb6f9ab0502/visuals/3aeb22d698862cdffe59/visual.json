@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Avg Antipasto Price",
-              "nativeQueryRef": "Avg Antipasto Price",
+              "nativeQueryRef": "Starter",
               "displayName": "Starter"
             },
             {
@@ -42,7 +42,7 @@
                 }
               },
               "queryRef": "_Measures.Avg Primo Price",
-              "nativeQueryRef": "Avg Primo Price",
+              "nativeQueryRef": "First course",
               "displayName": "First course"
             },
             {
@@ -57,7 +57,7 @@
                 }
               },
               "queryRef": "_Measures.Avg Secondo Price",
-              "nativeQueryRef": "Avg Secondo Price",
+              "nativeQueryRef": "Main course",
               "displayName": "Main course"
             },
             {
@@ -72,7 +72,7 @@
                 }
               },
               "queryRef": "_Measures.Avg Dolce Price",
-              "nativeQueryRef": "Avg Dolce Price",
+              "nativeQueryRef": "Dessert",
               "displayName": "Dessert"
             }
           ]

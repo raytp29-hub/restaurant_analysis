@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_restaurant.street",
-              "nativeQueryRef": "street",
+              "nativeQueryRef": "Street",
               "active": true,
               "displayName": "Street"
             }

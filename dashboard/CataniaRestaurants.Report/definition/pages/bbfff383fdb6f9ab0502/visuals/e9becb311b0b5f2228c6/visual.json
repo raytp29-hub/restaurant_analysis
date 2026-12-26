@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_restaurant.name",
-              "nativeQueryRef": "name",
+              "nativeQueryRef": "Restaurant",
               "active": true,
               "displayName": "Restaurant"
             }
@@ -47,7 +47,7 @@
                 }
               },
               "queryRef": "_Measures.Indice Volume (stima)",
-              "nativeQueryRef": "Indice Volume (stima)",
+              "nativeQueryRef": "Volume index (est.)",
               "displayName": "Volume index (est.)"
             }
           ]

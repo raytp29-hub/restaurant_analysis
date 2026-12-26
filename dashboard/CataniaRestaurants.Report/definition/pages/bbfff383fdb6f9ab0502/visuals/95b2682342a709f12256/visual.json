@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_restaurant.name",
-              "nativeQueryRef": "name",
+              "nativeQueryRef": "Restaurant",
               "active": true,
               "displayName": "Restaurant"
             }
@@ -47,7 +47,7 @@
                 }
               },
               "queryRef": "dim_restaurant.price_range",
-              "nativeQueryRef": "price_range",
+              "nativeQueryRef": "Price range",
               "displayName": "Price range"
             }
           ]
