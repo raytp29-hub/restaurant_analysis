@@ -1,138 +1,99 @@
-# 🍽️ Catania Restaurant Market Analysis
+# Catania Restaurant Market Analysis
 
-End-to-end market intelligence pipeline for Catania's restaurant sector — from automated web scraping to an interactive Power BI dashboard.
+End-to-end analysis of the restaurant market in Catania, from web scraping to a Power BI dashboard: 230 restaurants, 129,947 TripAdvisor reviews counted and 2,599 priced menu items.
 
 **[Live Dashboard →](https://app.powerbi.com/view?r=eyJrIjoiZTk1MWE5NjUtMGVmMS00NjU4LTg0ZmEtYTQ4NWExMGJmNWZhIiwidCI6Ijc0NTkwNTUzLTkzMjYtNDE4Yi04MDA2LTI4ODQzNjhjYTNmMiJ9&pageName=3bfe2ebd104db06a54a6)**  ·  **[Portfolio →](https://biagiospada.dev)**
 
 ---
 
-## Overview
+## Key findings
 
-This project analyzes the competitive landscape of Catania's restaurant market to support data-driven investment decisions. The pipeline collects, cleans, geocodes, and visualizes data on 230+ restaurants, producing actionable insights on market saturation, pricing gaps, and geographic opportunities.
+Snapshot: October 2026.
 
-## Key Findings
+1. **The largest segment has no quality edge.** 76 of 230 restaurants (33%) combine Italian cuisine and seafood, yet their average rating is 4.40 against 4.38 for the others.
+2. **Visibility, not rating, separates restaurants.** 86% score between 4.0 and 4.9, while the top 10% (23 restaurants) collect 42% of all reviews.
+3. **Price does not explain success.** Across the 26 restaurants with a full menu, the median dish price is not significantly correlated with rating (r = 0.00) or with review count (r = 0.13).
+4. **Competition is concentrated.** Three postcodes (95131, 95129, 95124) hold 69% of the 150 restaurants with a known postcode.
 
-- **Italian Seafood dominates** — 76 restaurants (33% of market), making it the most saturated segment
-- **$$–$$$ tier is oversaturated** — 70% market share but the lowest average rating (4.36), signaling quality gaps
-- **3 underserved niches identified** — Seafood Mediterranean, Asian Thai, and Dessert Italian show high demand with low supply
-- **Geographic opportunity in Sud-Est** — only 15 restaurants but the highest average rating (4.50) vs. 71 in the saturated historic center (Sud-Ovest)
-- **Premium pricing is cosmetic** — $$$$ tier averages €13.21/dish vs. €13.05 for $$–$$$, based on 2,599 menu items analyzed
+## Limitations
+
+- The data is a sample of TripAdvisor listings, not a census of the city.
+- Full menus are available for 26 of 230 restaurants, almost all mid-range, so price tiers cannot be compared.
+- Review counts are cumulative and only approximate popularity. Low density in an area may mean low foot traffic, not an opportunity.
+- Margins are theoretical: they use industry food-cost benchmarks, not real costs.
 
 ## Architecture
 
 ```
-TripAdvisor ──→ Scrapy Spider ──→ PostgreSQL ──→ Power BI Dashboard
-                                       ↑
-                          Python Geocoding
-                        (Nominatim / geopy)
+TripAdvisor ──→ Scrapy + Playwright ──→ PostgreSQL ──→ Power BI
+                                            ↑
+                            Python: geocoding, menu categories
 ```
 
-| Stage | Tool | Description |
-|-------|------|-------------|
-| **Scraping** | Scrapy | Automated spider collecting restaurant data (name, rating, reviews, price range, cuisine, address) |
-| **Storage** | PostgreSQL | Relational database with structured schema |
-| **Geocoding** | Python (geopy/Nominatim) | Latitude/longitude resolution from addresses — 138/152 restaurants successfully geocoded |
-| **Modeling** | Power BI | Star schema with 5 tables, 3 relationships, 16 DAX measures |
-| **Visualization** | Power BI | 3-page interactive dashboard with KPIs, maps, charts, and cross-filtering |
+| Stage | Tool | What it does |
+|---|---|---|
+| Scraping | Scrapy, Playwright | Name, rating, review count, price range, cuisine, address, menu |
+| Storage | PostgreSQL, SQLAlchemy | Relational schema; updates never overwrite stored data with missing values |
+| Enrichment | Python, geopy, Overture Maps | Coordinates for all 230 restaurants |
+| Categorisation | Python | Rule-based, unit-tested dish categories in Italian, English and Thai |
+| Modelling | Power BI, DAX | Star schema, 79 measures |
 
-## Data Model
+## Data model
 
 ```
-                    ┌──────────────────┐
-                    │  dim_cuisine     │
-                    │──────────────────│
-                    │  cuisine_id (PK) │
-                    │  cuisine_name    │
-                    └────────┬─────────┘
-                             │
-                ┌────────────┴────────────┐
-                │ bridge_restaurant_      │
-                │ cuisine                 │
-                │─────────────────────────│
-                │ restaurant_id (FK)      │
-                │ cuisine_id (FK)         │
-                └────────────┬────────────┘
-                             │
-┌──────────────────┐         │         ┌──────────────────┐
-│  dim_restaurant  ├─────────┘         │  fact_menu       │
-│──────────────────│                   │──────────────────│
-│  id (PK)         │───────────────────│  restaurant_id   │
-│  name            │                   │  dish_name       │
-│  rating_avg      │                   │  price           │
-│  total_reviews   │                   │  currency        │
-│  price_range     │                   └──────────────────┘
-│  address         │
-│  latitude        │
-│  longitude       │
-│  zone            │
-└──────────────────┘
+dim_cuisine ──< bridge_restaurant_cuisine >── dim_restaurant ──< fact_menu >── food_cost_benchmark
 ```
 
 ## Dashboard
 
-The Power BI dashboard consists of 3 interactive pages:
+| Page | Question |
+|---|---|
+| Executive Summary | What are the main findings? |
+| Overview | Who is in the market, and where? |
+| Geography | Where is competition concentrated? |
+| Menu Economics | How do prices and estimated margins vary? |
+| Menu Engineering | What is the effect of order mix and food waste on the margin per guest? |
 
-1. **Market Overview** — KPI cards (total restaurants, avg. rating, avg. dish price), cuisine mix donut chart, geographic bubble map, restaurant ranking table with price range slicer
-2. **Pricing & Correlation Analysis** — Price distribution across segments, rating vs. price correlations, menu depth analysis
-3. **Geographic Analysis** — Zone-level saturation mapping, quadrant comparison, opportunity identification
+**Menu Engineering is a simulation.** The share of guests ordering each course (starter 40%, first course 65%, main course 55%, dessert 30%) is a provisional assumption, not a result of the data. All four values live in the `order_mix` table.
 
-> Screenshots available in `/screenshots`
-
-## Tech Stack
-
-- **Python** — Scrapy (scraping), geopy (geocoding), Pandas (data processing)
-- **PostgreSQL** — Data storage and SQL analysis
-- **Power BI** — Star schema modeling, DAX measures, Power Query/M, interactive dashboards
-- **Git** — Version control
-
-## Project Structure
-
-```
-├── restaurant_scraper/       # Scrapy project
-│   ├── spiders/              # TripAdvisor spider
-│   ├── items.py
-│   ├── pipelines.py          # PostgreSQL pipeline
-│   └── settings.py
-├── scripts/
-│   └── geocoding.py          # Nominatim geocoding script
-├── screenshots/              # Dashboard screenshots
-├── restaurant_analysis.pbix  # Power BI file
-└── README.md
-```
+The report is stored as a Power BI project: open `dashboard/CataniaRestaurants.pbip` in Power BI Desktop and select **Refresh**. It reads PostgreSQL at `localhost:5432`, database `restaurants`.
 
 ## Setup
 
-### Prerequisites
-- Python 3.10+
-- PostgreSQL
-- Power BI Desktop
+Requires Python 3.10+, PostgreSQL and Power BI Desktop. In PowerShell, from the repository root:
 
-### Installation
-
-```bash
-# Clone the repo
-git clone https://github.com/raytp29/restaurant-scraper.git
-cd restaurant-scraper
-
-# Install dependencies
-pip install scrapy geopy pandas psycopg2-binary
-
-# Set up PostgreSQL database
-createdb restaurants
-
-# Run the spider
-cd restaurant_scraper
-scrapy crawl tripadvisor
-
-# Run geocoding
-python scripts/geocoding.py
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+Copy-Item .env.example .env
+Copy-Item restaurant_scraper/database/config.example.py restaurant_scraper/database/config.py
 ```
 
-Then open `restaurant_analysis.pbix` in Power BI Desktop and connect to your local PostgreSQL instance (`localhost:5432`, database `restaurants`).
+Set the PostgreSQL credentials in `.env`, then create the database and its tables:
+
+```powershell
+createdb -U postgres restaurants
+python -X utf8 -c "from restaurant_scraper.database.connection import init_db; init_db()"
+```
+
+The spider respects `robots.txt` and identifies itself. In December 2026 TripAdvisor answered it with HTTP 403, so the analysis relies on the data already collected.
+
+## Checks
+
+```powershell
+python -m pytest -q test_parsing.py test_categorization.py test_cuisine_sync.py test_discovery.py
+python scripts/audit_data.py                     # coverage and duplicates, read-only
+python scripts/update_categories.py --dry-run    # category preview, no writes
+python scripts/add_cuisines.py                   # missing cuisine links, preview only
+```
+
+Do not run plain `pytest` on a working database: `test_database.py` writes sample records.
 
 ## Author
 
-**Biagio Spada** — Data Analyst
+**Biagio Spada**, Data Analyst
 
 - Portfolio: [biagiospada.dev](https://biagiospada.dev)
 - LinkedIn: [linkedin.com/in/biagio-spada](https://linkedin.com/in/biagio-spada)
