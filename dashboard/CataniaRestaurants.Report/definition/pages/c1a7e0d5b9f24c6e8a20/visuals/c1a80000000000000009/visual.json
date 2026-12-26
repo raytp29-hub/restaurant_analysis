@@ -266,7 +266,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 15 ingredients by share of full menus'"
+                  "Value": "'Top 10 ingredients by share of full menus'"
                 }
               }
             },
@@ -510,7 +510,7 @@
                         }
                       }
                     ],
-                    "Top": 15
+                    "Top": 10
                   }
                 }
               },
