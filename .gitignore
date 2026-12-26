@@ -46,3 +46,6 @@ dashboard/**/.pbi/
 
 # Small reference data used by the scripts
 !data/reference/*.csv
+
+# Old Power BI files, kept only on this computer
+*.pbix
