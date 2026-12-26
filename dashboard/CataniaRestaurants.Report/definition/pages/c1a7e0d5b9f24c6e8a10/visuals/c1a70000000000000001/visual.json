@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "c1a70000000000000001",
   "position": {
     "x": 17.5,
@@ -34,7 +34,7 @@
                     "value": "Simulation on full menus only. Not actual sales.",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#7A6640"
+                      "color": "#7a6640"
                     }
                   }
                 ]

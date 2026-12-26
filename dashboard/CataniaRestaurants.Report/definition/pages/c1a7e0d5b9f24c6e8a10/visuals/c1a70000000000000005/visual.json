@@ -1,5 +1,14 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "c1a70000000000000005",
+  "position": {
+    "x": 646,
+    "y": 96,
+    "z": 5000,
+    "height": 76,
+    "width": 302,
+    "tabOrder": 5000
+  },
   "visual": {
     "visualType": "slicer",
     "query": {
@@ -98,7 +107,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "m",
+                    "Name": "s",
                     "Entity": "sim_waste_now",
                     "Type": 0
                   }
@@ -112,7 +121,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "m"
+                                  "Source": "s"
                                 }
                               },
                               "Property": "Waste Now %"
@@ -123,7 +132,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "10L"
+                                "Value": "20L"
                               }
                             }
                           ]
@@ -185,14 +194,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "name": "c1a70000000000000005",
-  "position": {
-    "x": 646,
-    "y": 96,
-    "z": 5000,
-    "height": 76,
-    "width": 302,
-    "tabOrder": 5000
   }
 }

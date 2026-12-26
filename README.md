@@ -14,6 +14,7 @@ Snapshot: October 2026.
 2. **Visibility, not rating, separates restaurants.** 86% score between 4.0 and 4.9, while the top 10% (23 restaurants) collect 42% of all reviews.
 3. **Price does not explain success.** Across the 26 restaurants with a full menu, the median dish price is not significantly correlated with rating (r = 0.00) or with review count (r = 0.13).
 4. **Competition is concentrated.** Three postcodes (95131, 95129, 95124) hold 69% of the 150 restaurants with a known postcode.
+5. **Pistachio is as common as potato.** Each is named in 19 of the 26 full menus (73%), ahead of salmon (18) and tuna (17). These are minimums: only ingredients written in the dish name are counted.
 
 ## Limitations
 

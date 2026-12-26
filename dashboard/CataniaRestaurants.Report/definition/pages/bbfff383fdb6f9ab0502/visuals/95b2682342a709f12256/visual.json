@@ -299,7 +299,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Prezzo medio × Reviews (bolla = revenue proxy)'"
+                  "Value": "'Average dish price vs number of reviews'"
                 }
               }
             },
