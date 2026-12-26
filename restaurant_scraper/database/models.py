@@ -122,6 +122,16 @@ class MenuItem(Base):
         return f"<MenuItem(id={self.id}, dish='{self.dish_name}', price={self.price})>"
 
 
+class MenuItemIngredient(Base):
+    """Ingredients named in a dish. Rebuilt by scripts/update_ingredients.py."""
+    __tablename__ = 'menu_item_ingredients'
+    
+    menu_item_id = Column(Integer, ForeignKey('menu_items.id', ondelete='CASCADE'), primary_key=True)
+    ingredient = Column(String(100), primary_key=True)
+    family = Column(String(50), nullable=False)
+    dish_key = Column(Text, nullable=False)
+
+
 class Review(Base):
     """
     Reviews table - stores customer reviews and ratings
