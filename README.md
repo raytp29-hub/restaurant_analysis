@@ -13,7 +13,7 @@ Snapshot: October 2026.
 1. **The largest segment has no quality edge.** 76 of 230 restaurants (33%) combine Italian cuisine and seafood, yet their average rating is 4.40 against 4.38 for the others.
 2. **Visibility, not rating, separates restaurants.** 86% score between 4.0 and 4.9, while the top 10% (23 restaurants) collect 42% of all reviews.
 3. **Price does not explain success.** Across the 26 restaurants with a full menu, the median dish price is not significantly correlated with rating (r = 0.00) or with review count (r = 0.13).
-4. **Competition is concentrated.** Three postcodes (95131, 95129, 95124) hold 69% of the 150 restaurants with a known postcode.
+4. **Competition is concentrated.** Three postcodes (95131, 95129, 95124) hold 65% of the 218 restaurants with a known postcode.
 5. **Pistachio is as common as potato.** Each is named in 19 of the 26 full menus (73%), ahead of salmon (18) and tuna (17). These are minimums: only ingredients written in the dish name are counted.
 
 ## Limitations
@@ -21,6 +21,7 @@ Snapshot: October 2026.
 - The data is a sample of TripAdvisor listings, not a census of the city.
 - Full menus are available for 26 of 230 restaurants, almost all mid-range, so price tiers cannot be compared.
 - Review counts are cumulative and only approximate popularity. Low density in an area may mean low foot traffic, not an opportunity.
+- 68 addresses missing on TripAdvisor were filled from Overture Maps; 12 restaurants still have no known postcode.
 - Margins are theoretical: they use industry food-cost benchmarks, not real costs.
 
 ## Architecture
