@@ -17,7 +17,10 @@ class TestNormalize:
         assert normalize("Spaghetti, al pesto!") == "spaghetti al pesto"
 
     def test_collapse_whitespace(self):
-        assert normalize("  Tiramisù   della    casa  ") == "tiramisù della casa"
+        assert normalize("  Tiramisu   della    casa  ") == "tiramisu della casa"
+
+    def test_strip_accents(self):
+        assert normalize("Tiramisù e caffè") == "tiramisu e caffe"
 
     def test_none_returns_empty(self):
         assert normalize(None) == ""

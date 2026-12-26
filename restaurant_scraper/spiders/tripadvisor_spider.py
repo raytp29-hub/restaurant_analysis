@@ -5,7 +5,9 @@ Extracts comprehensive restaurant data for competitive analysis
 
 from scrapy_playwright.page import PageMethod
 import scrapy
-import re
+import json
+
+from restaurant_scraper.parsing import listing_id, parse_review_count
 
 
 class TripAdvisorSpider(scrapy.Spider):
@@ -14,11 +16,22 @@ class TripAdvisorSpider(scrapy.Spider):
     allowed_domains = ['tripadvisor.com']
     
 
-    def __init__(self, city="Catania", *args, **kwargs):
+    def __init__(self, city="Catania", max_pages=5, only_new="0", *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.city = city
         self.pages_scraped = 0
-        self.max_pages = 5
+        self.max_pages = max(1, int(max_pages))
+        self.known_ids = set()
+        if str(only_new).lower() in ("1", "true"):
+            from restaurant_scraper.database.connection import engine
+            with engine.connect() as conn:
+                for url in conn.exec_driver_sql("SELECT source_url FROM restaurants").scalars():
+                    if listing_id(url):
+                        self.known_ids.add(listing_id(url))
+
+    async def start(self):
+        for request in self.start_requests():
+            yield request
         
     def start_requests(self):
         """Use Playwright for the initial request"""
@@ -27,7 +40,7 @@ class TripAdvisorSpider(scrapy.Spider):
             url,
             meta={
                 "playwright": True,
-            "playwright_include_page": True,
+
             "playwright_page_methods": [
                 PageMethod("wait_for_timeout", 3000),  # Aspetta 3 secondi
                 PageMethod("wait_for_selector", "a[href*='Restaurant_Review']", timeout=10000),
@@ -60,6 +73,11 @@ class TripAdvisorSpider(scrapy.Spider):
         
         # Follow each restaurant link to get detailed info
         for link in unique_links[:100]:
+            restaurant_id = listing_id(link)
+            if restaurant_id:
+                if restaurant_id in self.known_ids:
+                    continue
+                self.known_ids.add(restaurant_id)
             full_url = response.urljoin(link)
             yield scrapy.Request(
                 url=full_url,
@@ -86,6 +104,30 @@ class TripAdvisorSpider(scrapy.Spider):
                     callback=self.parse
                 )
     
+    @staticmethod
+    def review_texts(response):
+        seen = set()
+        for raw in response.css('script[type="application/ld+json"]::text').getall():
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                continue
+            nodes = payload if isinstance(payload, list) else [payload]
+            for obj in nodes:
+                if not isinstance(obj, dict):
+                    continue
+                nodes.extend(obj.get("@graph") or [])
+                if obj.get("@type") != "Restaurant":
+                    continue
+                reviews = obj.get("review") or []
+                for item in reviews if isinstance(reviews, list) else [reviews]:
+                    if not isinstance(item, dict):
+                        continue
+                    body = item.get("reviewBody")
+                    if isinstance(body, str) and body.strip() and body.strip() not in seen:
+                        seen.add(body.strip())
+                        yield {"text": body.strip(), "date": item.get("datePublished")}
+
     def parse_restaurant_detail(self, response):
         """
         Parse individual restaurant detail page
@@ -101,13 +143,7 @@ class TripAdvisorSpider(scrapy.Spider):
         
         # Extract review count - prova selettore alternativo
         review_texts = response.css('div.biGQs._P.SewaP.kSNRl.KeZJf::text').getall()
-        review_count = None
-        if review_texts:
-            full_text = ''.join(review_texts)
-            full_text = full_text.replace(',', '')
-            match = re.search(r'(\d+)', full_text)
-            if match:
-                review_count = int(match.group(1))
+        review_count = parse_review_count(''.join(review_texts))
 
         # Extract cuisine types - filtra il ranking
         cuisine_elements = response.css('span.bTeln a span.biGQs::text').getall()
@@ -182,6 +218,7 @@ class TripAdvisorSpider(scrapy.Spider):
             'rating_avg': float(rating) if rating else None,
             'total_reviews': review_count,
             'ranking': ranking,
+            'reviews': list(self.review_texts(response)),
             'cuisine_type': ', '.join(cuisines) if cuisines else None,
             'price_range': price_range,
             'website': website,

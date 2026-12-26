@@ -35,3 +35,11 @@ data/processed/
 # OS
 .DS_Store
 Thumbs.db
+
+# Power BI: version only the definitions in dashboard/
+!dashboard/**/*.json
+dashboard/**/.pbi/
+/PowerBI/
+/PowerBI_Insights/
+/PowerBI_Live/
+/MenuEngineering_source.*

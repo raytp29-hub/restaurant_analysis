@@ -1,76 +1,63 @@
-# Add project root to path FIRST
-import sys
+"""Add missing source cuisine links. Existing associations are preserved."""
+import argparse
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import sys
 
-# Now imports will work
-from restaurant_scraper.database.connection import engine
-from restaurant_scraper.database.models import Restaurant, CuisineType, RestaurantCuisine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import text
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-# Create session
-Session = sessionmaker(bind=engine)
-session = Session()  # ✅ Don't forget the ()!
 
-# Function to add cuisine
-def add_cuisine(session, cuisine_name):
-    existing_cuisine = session.query(CuisineType).filter_by(name=cuisine_name).first()
-    
-    if existing_cuisine:
-        return existing_cuisine
-    else:
-        new_cuisine = CuisineType(name=cuisine_name)
-        session.add(new_cuisine)
-        return new_cuisine
+def labels(raw):
+    for part in (raw or "").split(","):
+        name = " ".join(part.split())
+        if name:
+            yield name
 
-# Add cuisines
-cuisine_list = ["Italian", "Seafood", "Pizza", "Mediterranean", "Sicilian", "Cafe", "International"]
-cuisines = {}
 
-for cuisine_name in cuisine_list:
-    cuisine_obj = add_cuisine(session, cuisine_name)
-    cuisines[cuisine_name] = cuisine_obj
+def plan(restaurants, names, links):
+    canonical = {name.casefold(): name for name in sorted(names)}
+    seen = {(rid, name.casefold()) for rid, name in links}
+    for rid, raw in restaurants:
+        for name in labels(raw):
+            key = name.casefold()
+            if (rid, key) not in seen:
+                seen.add((rid, key))
+                yield rid, canonical.setdefault(key, name)
 
-# Get all restaurants
-restaurants = session.query(Restaurant).all()
-print(f"Found {len(restaurants)} restaurants")
 
-# Link restaurants to cuisines
-for restaurant in restaurants:
-    name_lower = restaurant.name.lower()
-    
-    # Everyone gets Italian (it's Catania!)
-    restaurant.cuisines.append(cuisines["Italian"])
-    
-    # Check for Pizza
-    if "pizza" in name_lower:
-        restaurant.cuisines.append(cuisines["Pizza"])
-    
-    # Check for Seafood
-    if "pesce" in name_lower or "seafood" in name_lower or "mare" in name_lower:
-        restaurant.cuisines.append(cuisines["Seafood"])
-    
-    # Check for Sicilian
-    if "sicilian" in name_lower or "sicilia" in name_lower:
-        restaurant.cuisines.append(cuisines["Sicilian"])
-    
-    # Trattoria/Locanda = Traditional Italian
-    if "trattoria" in name_lower or "locanda" in name_lower or "osteria" in name_lower:
-        if cuisines["Mediterranean"] not in restaurant.cuisines:
-            restaurant.cuisines.append(cuisines["Mediterranean"])
+def sync(session, apply=False):
+    from restaurant_scraper.database.models import Restaurant, CuisineType, RestaurantCuisine
 
-print("\n=== Linking complete! ===")
+    types = {c.name: c for c in session.query(CuisineType)}
+    restaurants = session.query(Restaurant.id, Restaurant.cuisine_type).order_by(Restaurant.id)
+    links = session.query(RestaurantCuisine.restaurant_id, CuisineType.name).join(
+        CuisineType, CuisineType.id == RestaurantCuisine.cuisine_type_id
+    )
+    pending = list(plan(restaurants, types, links))
+    new_names = sorted({name for _, name in pending} - types.keys())
+    print(f"New cuisines: {new_names}")
+    print(f"Missing links: {len(pending)} for {len({rid for rid, _ in pending})} restaurants")
+    if apply:
+        for name in new_names:
+            types[name] = CuisineType(name=name)
+            session.add(types[name])
+        session.flush()
+        session.add_all([
+            RestaurantCuisine(restaurant_id=rid, cuisine_type_id=types[name].id)
+            for rid, name in pending
+        ])
 
-# Commit changes
-session.commit()
-print("✅ Changes committed to database!")
 
-# Test: Show first 3 restaurants with their cuisines
-print("\n=== Test Results ===")
-for restaurant in restaurants[:3]:
-    print(f"\n{restaurant.name}:")
-    for cuisine in restaurant.cuisines:
-        print(f"  - {cuisine.name}")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apply", action="store_true", help="Commit missing associations")
+    args = parser.parse_args()
+    from restaurant_scraper.database.connection import SessionLocal
 
-session.close()
+    with SessionLocal.begin() as session:
+        from sqlalchemy import text
+        if args.apply:
+            session.execute(text("LOCK TABLE cuisine_types, restaurant_cuisines IN SHARE ROW EXCLUSIVE MODE"))
+        else:
+            session.execute(text("SET TRANSACTION READ ONLY"))
+        sync(session, args.apply)
+    print("Committed." if args.apply else "Preview only. No changes.")

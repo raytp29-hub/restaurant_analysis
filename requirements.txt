@@ -1,0 +1,9 @@
+Scrapy==2.14.1
+scrapy-playwright==0.0.46
+playwright==1.57.0
+scrapy-user-agents==0.1.1
+SQLAlchemy==2.0.45
+psycopg2-binary==2.9.11
+python-dotenv==1.2.2
+geopy==2.4.1
+pytest==9.1.1

@@ -13,3 +13,7 @@ DATABASE_CONFIG = {
     'user': os.getenv('DB_USER', 'postgres'),
     'password': os.getenv('DB_PASSWORD', ''),
 }
+
+from sqlalchemy.engine import URL
+
+DATABASE_URL = URL.create("postgresql+psycopg2", **DATABASE_CONFIG)

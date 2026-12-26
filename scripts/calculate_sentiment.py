@@ -1,28 +1,45 @@
+"""Exploratory IT/EN sentiment. No lexical evidence means no score."""
+from collections import defaultdict
+import csv
+import json
+from pathlib import Path
+
+from restaurant_scraper.sentiment import calculate_sentiment
 
 
+def summarize(rows):
+    groups = defaultdict(dict)
+    for key, text in rows:
+        clean = " ".join((text or "").split()).casefold()
+        if clean:
+            groups[key][clean] = calculate_sentiment(clean)
+    for key, items in groups.items():
+        scores = [v for v in items.values() if v is not None]
+        yield [key,len(items),len(scores),sum(scores)/len(scores) if scores else None]
 
-positive = ["great", "excellent", "amazing", "delicious", "wonderful", "perfect", "love"]
-negative = ["bad", "terrible", "awful", "poor", "disappointing", "worst", "horrible"]
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--feed",type=Path,help="Scrapy JSON containing restaurant entries with reviews")
+    args = parser.parse_args()
+    if args.feed:
+        feed = json.loads(args.feed.read_text(encoding="utf-8-sig"))
+        rows = [(r["source_url"],v["text"]) for r in feed for v in r.get("reviews",[])]
+    else:
+        from restaurant_scraper.database.connection import engine
+        with engine.begin() as conn:
+            conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+            rows = conn.exec_driver_sql("SELECT restaurant_id, review_text FROM reviews").all()
+    results = list(summarize(rows))
+    out = Path("data/processed") / ("sentiment_feed.csv" if args.feed else "sentiment_db.csv")
+    out.parent.mkdir(exist_ok=True,parents=True)
+    with out.open("w",encoding="utf-8-sig",newline="") as f:
+        writer=csv.writer(f,delimiter=";")
+        writer.writerow(["restaurant","unique_texts","scored_texts","mean_positive_fraction"])
+        writer.writerows(results)
+    print("Unique texts:",sum(r[1] for r in results),"scored:",sum(r[2] for r in results))
 
 
-def calculate_sentiment(review_text):
-    if review_text is None or not review_text:
-        return 0.5 
-    
-    review_text = review_text.lower()
-    
-    positive_count = 0
-    negative_count = 0
-    
-    words = review_text.split()
-    for word in words:
-        if word in positive:
-            positive_count += 1
-        if word in negative:
-            negative_count += 1
-            
-    if positive_count + negative_count == 0:
-        return 0.5 
-    
-    score = positive_count / (positive_count + negative_count)
-    return score
+if __name__ == "__main__":
+    main()
