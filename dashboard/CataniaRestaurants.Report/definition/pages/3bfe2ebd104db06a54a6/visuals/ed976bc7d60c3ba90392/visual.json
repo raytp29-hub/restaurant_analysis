@@ -5,8 +5,8 @@
     "x": 11.928823135393309,
     "y": 240.96222733494483,
     "z": 6000,
-    "height": 452.10239683140639,
-    "width": 799.23115007135164,
+    "height": 452.1023968314064,
+    "width": 799.2311500713516,
     "tabOrder": 6000
   },
   "visual": {
@@ -59,7 +59,8 @@
                 }
               },
               "queryRef": "_Measures.Cucine Ristorante",
-              "nativeQueryRef": "Cucine Ristorante"
+              "nativeQueryRef": "Cucine Ristorante",
+              "displayName": "Cuisines"
             },
             {
               "field": {
@@ -92,7 +93,8 @@
                 }
               },
               "queryRef": "Min(dim_restaurant.price_range)",
-              "nativeQueryRef": "Prime price_range"
+              "nativeQueryRef": "Prime price_range",
+              "displayName": "Price range"
             }
           ]
         },

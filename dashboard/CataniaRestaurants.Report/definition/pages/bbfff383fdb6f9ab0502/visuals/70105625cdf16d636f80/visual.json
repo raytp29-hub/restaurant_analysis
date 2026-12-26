@@ -3,9 +3,9 @@
   "name": "70105625cdf16d636f80",
   "position": {
     "x": 213.40274724464058,
-    "y": 87.978732566353173,
+    "y": 87.97873256635317,
     "z": 2000,
-    "height": 91.858890183985721,
+    "height": 91.85889018398572,
     "width": 172.83975389881525,
     "tabOrder": 2000
   },
@@ -28,7 +28,8 @@
               },
               "queryRef": "_Measures.Spread Prezzo Ristorante",
               "nativeQueryRef": "Spread Prezzo Ristorante",
-              "format": "#,0.00 \"€\";-#,0.00 \"€\";#,0.00 \"€\""
+              "format": "#,0.00 \"€\";-#,0.00 \"€\";#,0.00 \"€\"",
+              "displayName": "Typical price spread"
             }
           ]
         }

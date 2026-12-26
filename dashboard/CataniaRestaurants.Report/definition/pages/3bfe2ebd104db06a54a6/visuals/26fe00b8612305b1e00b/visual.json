@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "26fe00b8612305b1e00b",
   "position": {
-    "x": 830.24609022337427,
+    "x": 830.2460902233743,
     "y": 240.96222733494483,
     "z": 7000,
     "height": 254.08393278387746,
-    "width": 440.17357369601308,
+    "width": 440.1735736960131,
     "tabOrder": 7000
   },
   "visual": {
@@ -28,7 +28,8 @@
               },
               "queryRef": "dim_cuisine.cuisine_name",
               "nativeQueryRef": "cuisine_name",
-              "active": true
+              "active": true,
+              "displayName": "Cuisine"
             }
           ]
         },
@@ -108,14 +109,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "showGradientLegend": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -154,61 +155,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "FillRule": {
-                      "Input": {
-                        "Aggregation": {
-                          "Expression": {
-                            "Column": {
-                              "Expression": {
-                                "SourceRef": {
-                                  "Entity": "dim_cuisine"
-                                }
-                              },
-                              "Property": "cuisine_name"
-                            }
-                          },
-                          "Function": 5
-                        }
-                      },
-                      "FillRule": {
-                        "linearGradient2": {
-                          "min": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#E66C37'"
-                              }
-                            }
-                          },
-                          "max": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#D64550'"
-                              }
-                            }
-                          },
-                          "nullColoringStrategy": {
-                            "strategy": {
-                              "Literal": {
-                                "Value": "'asZero'"
-                              }
-                            }
-                          }
-                        }
-                      }
+                    "Literal": {
+                      "Value": "'#D64550'"
                     }
                   }
                 }
               }
             }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ]
           }
         }
       ],

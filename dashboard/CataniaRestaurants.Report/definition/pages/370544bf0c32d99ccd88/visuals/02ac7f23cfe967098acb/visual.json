@@ -5,8 +5,8 @@
     "x": 18.13004411526034,
     "y": 420.61702347403985,
     "z": 3000,
-    "height": 282.82868819806129,
-    "width": 606.75214305737939,
+    "height": 282.8286881980613,
+    "width": 606.7521430573794,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_restaurant.postal_code",
-              "nativeQueryRef": "postal_code"
+              "nativeQueryRef": "postal_code",
+              "displayName": "Postcode"
             },
             {
               "field": {
@@ -139,18 +140,25 @@
                         }
                       },
                       "FillRule": {
-                        "linearGradient2": {
+                        "linearGradient3": {
                           "min": {
                             "color": {
                               "Literal": {
-                                "Value": "'#E4FFD7'"
+                                "Value": "'#F2A3A9'"
+                              }
+                            }
+                          },
+                          "mid": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#FFE3AB'"
                               }
                             }
                           },
                           "max": {
                             "color": {
                               "Literal": {
-                                "Value": "'#D64550'"
+                                "Value": "'#A3D3CC'"
                               }
                             }
                           },

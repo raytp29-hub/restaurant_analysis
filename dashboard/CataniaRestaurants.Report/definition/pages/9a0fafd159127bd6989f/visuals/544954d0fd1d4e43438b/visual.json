@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "544954d0fd1d4e43438b",
   "position": {
-    "x": 544.41520907968822,
+    "x": 544.4152090796882,
     "y": 107.28000722521601,
     "z": 5000,
-    "height": 92.482764849324141,
+    "height": 92.48276484932414,
     "width": 193.59725441791855,
     "tabOrder": 5000
   },
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Ticket Medio Stimato",
-              "nativeQueryRef": "Ticket Medio Stimato"
+              "nativeQueryRef": "Ticket Medio Stimato",
+              "displayName": "Four-course bill (est.)"
             }
           ]
         }

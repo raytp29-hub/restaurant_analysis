@@ -3,9 +3,9 @@
   "name": "d31aa2de9093fa2ca49f",
   "position": {
     "x": 603.948153503401,
-    "y": 87.216286182612066,
+    "y": 87.21628618261207,
     "z": 5000,
-    "height": 91.858890183985721,
+    "height": 91.85889018398572,
     "width": 172.83975389881525,
     "tabOrder": 5000
   },
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Indice Margine (stima)",
-              "nativeQueryRef": "Indice Margine (stima)"
+              "nativeQueryRef": "Indice Margine (stima)",
+              "displayName": "Margin index (est.)"
             }
           ]
         }

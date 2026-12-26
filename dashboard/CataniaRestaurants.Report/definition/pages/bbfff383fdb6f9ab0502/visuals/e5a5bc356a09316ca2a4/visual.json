@@ -5,7 +5,7 @@
     "x": 18.13004411526034,
     "y": 87.47043497719244,
     "z": 1000,
-    "height": 93.067559791669737,
+    "height": 93.06755979166974,
     "width": 172.83975389881525,
     "tabOrder": 1000
   },
@@ -28,7 +28,8 @@
               },
               "queryRef": "_Measures.Ticket Medio Stimato",
               "nativeQueryRef": "Ticket Medio Stimato",
-              "format": "#,0.00 \"€\";-#,0.00 \"€\";#,0.00 \"€\""
+              "format": "#,0.00 \"€\";-#,0.00 \"€\";#,0.00 \"€\"",
+              "displayName": "Four-course bill (est.)"
             }
           ]
         }

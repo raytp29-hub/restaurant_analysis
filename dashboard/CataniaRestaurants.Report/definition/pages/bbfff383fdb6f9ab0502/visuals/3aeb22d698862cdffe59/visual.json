@@ -6,7 +6,7 @@
     "y": 502.56712781949955,
     "z": 6000,
     "height": 208.88888888888889,
-    "width": 453.33333333333331,
+    "width": 453.3333333333333,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Avg Antipasto Price",
-              "nativeQueryRef": "Avg Antipasto Price"
+              "nativeQueryRef": "Avg Antipasto Price",
+              "displayName": "Starter"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "_Measures.Avg Primo Price",
-              "nativeQueryRef": "Avg Primo Price"
+              "nativeQueryRef": "Avg Primo Price",
+              "displayName": "First course"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "_Measures.Avg Secondo Price",
-              "nativeQueryRef": "Avg Secondo Price"
+              "nativeQueryRef": "Avg Secondo Price",
+              "displayName": "Main course"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "_Measures.Avg Dolce Price",
-              "nativeQueryRef": "Avg Dolce Price"
+              "nativeQueryRef": "Avg Dolce Price",
+              "displayName": "Dessert"
             }
           ]
         }
@@ -286,7 +290,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Composizione ticket medio (€)'"
+                  "Value": "'Four-course bill by course (€)'"
                 }
               }
             },
@@ -465,111 +469,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "61dad0457d1a623b0227",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_cuisine"
-              }
-            },
-            "Property": "cuisine_name"
-          }
-        },
-        "type": "TopN",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "subquery",
-              "Expression": {
-                "Subquery": {
-                  "Query": {
-                    "Version": 2,
-                    "From": [
-                      {
-                        "Name": "d",
-                        "Entity": "dim_cuisine",
-                        "Type": 0
-                      },
-                      {
-                        "Name": "_",
-                        "Entity": "_Measures",
-                        "Type": 0
-                      }
-                    ],
-                    "Select": [
-                      {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "d"
-                            }
-                          },
-                          "Property": "cuisine_name"
-                        },
-                        "Name": "field"
-                      }
-                    ],
-                    "OrderBy": [
-                      {
-                        "Direction": 2,
-                        "Expression": {
-                          "Measure": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Source": "_"
-                              }
-                            },
-                            "Property": "Total Restaurants"
-                          }
-                        }
-                      }
-                    ],
-                    "Top": 7
-                  }
-                }
-              },
-              "Type": 2
-            },
-            {
-              "Name": "d",
-              "Entity": "dim_cuisine",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "cuisine_name"
-                      }
-                    }
-                  ],
-                  "Table": {
-                    "SourceRef": {
-                      "Source": "subquery"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "howCreated": "User"
-      }
-    ]
   }
 }

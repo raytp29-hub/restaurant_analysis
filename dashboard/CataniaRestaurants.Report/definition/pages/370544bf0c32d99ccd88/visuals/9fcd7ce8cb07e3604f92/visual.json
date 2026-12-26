@@ -28,7 +28,8 @@
               },
               "queryRef": "dim_restaurant.postal_code",
               "nativeQueryRef": "postal_code",
-              "active": true
+              "active": true,
+              "displayName": "Postcode"
             }
           ]
         },

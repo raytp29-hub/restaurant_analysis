@@ -3,10 +3,10 @@
   "name": "7f6e2d3cfe9227710166",
   "position": {
     "x": 18.13004411526034,
-    "y": 66.476828422621239,
+    "y": 66.47682842262124,
     "z": 1000,
-    "height": 346.88817740531448,
-    "width": 606.75214305737939,
+    "height": 346.8881774053145,
+    "width": 606.7521430573794,
     "tabOrder": 1000
   },
   "visual": {
@@ -28,7 +28,8 @@
               },
               "queryRef": "dim_restaurant.street",
               "nativeQueryRef": "street",
-              "active": true
+              "active": true,
+              "displayName": "Street"
             }
           ]
         },

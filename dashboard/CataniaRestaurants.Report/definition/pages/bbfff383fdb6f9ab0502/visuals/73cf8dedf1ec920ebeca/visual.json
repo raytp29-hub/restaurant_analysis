@@ -5,8 +5,8 @@
     "x": 484.6765126812931,
     "y": 502.46165119927605,
     "z": 7000,
-    "height": 209.09984212933591,
-    "width": 782.00923617156263,
+    "height": 209.0998421293359,
+    "width": 782.0092361715626,
     "tabOrder": 7000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_cuisine.cuisine_name",
-              "nativeQueryRef": "cuisine_name"
+              "nativeQueryRef": "cuisine_name",
+              "displayName": "Cuisine"
             },
             {
               "field": {
@@ -42,6 +43,21 @@
               },
               "queryRef": "_Measures.Total Restaurants",
               "nativeQueryRef": "Total Restaurants"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Restaurants With Complete Menu"
+                }
+              },
+              "queryRef": "_Measures.Restaurants With Complete Menu",
+              "nativeQueryRef": "Restaurants With Complete Menu",
+              "displayName": "Full menus"
             },
             {
               "field": {
@@ -69,7 +85,8 @@
                 }
               },
               "queryRef": "_Measures.Ticket Medio Stimato",
-              "nativeQueryRef": "Ticket Medio Stimato"
+              "nativeQueryRef": "Ticket Medio Stimato",
+              "displayName": "Four-course bill (est.)"
             },
             {
               "field": {
@@ -83,10 +100,28 @@
                 }
               },
               "queryRef": "_Measures.Margine % Stimato",
-              "nativeQueryRef": "Margine % Stimato"
+              "nativeQueryRef": "Margine % Stimato",
+              "displayName": "Margin % (est.)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Total Restaurants"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -376,109 +411,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User"
-      },
-      {
-        "name": "eba457982906bb55064b",
-        "ordinal": 2,
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_restaurant"
-              }
-            },
-            "Property": "name"
-          }
-        },
-        "type": "TopN",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "subquery",
-              "Expression": {
-                "Subquery": {
-                  "Query": {
-                    "Version": 2,
-                    "From": [
-                      {
-                        "Name": "d",
-                        "Entity": "dim_restaurant",
-                        "Type": 0
-                      },
-                      {
-                        "Name": "_",
-                        "Entity": "_Measures",
-                        "Type": 0
-                      }
-                    ],
-                    "Select": [
-                      {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "d"
-                            }
-                          },
-                          "Property": "name"
-                        },
-                        "Name": "field"
-                      }
-                    ],
-                    "OrderBy": [
-                      {
-                        "Direction": 2,
-                        "Expression": {
-                          "Measure": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Source": "_"
-                              }
-                            },
-                            "Property": "Avg Rating"
-                          }
-                        }
-                      }
-                    ],
-                    "Top": 10
-                  }
-                }
-              },
-              "Type": 2
-            },
-            {
-              "Name": "d",
-              "Entity": "dim_restaurant",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "name"
-                      }
-                    }
-                  ],
-                  "Table": {
-                    "SourceRef": {
-                      "Source": "subquery"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
         "howCreated": "User"
       }
     ],
